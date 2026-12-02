@@ -168,6 +168,8 @@ def test_build_local_html(tmp_path):
         it = v["interpretations"][0]
         assert it["points"] == sorted(it["points"], key=lambda p: p["t"])
     assert "충돌" in data["summary"]["line"] or "일치" in data["summary"]["line"]
+    assert "목표 구간" in html and "피보나치 표시" in html and "zones" in js
+    assert any(v["fib"] for v in js["timeframes"].values())
     assert len(G.read_history(tmp_path / "history.jsonl")) == 1
     build(tmp_path, local_frames(), png=False)  # same asof -> not appended twice
     assert len(G.read_history(tmp_path / "history.jsonl")) == 1

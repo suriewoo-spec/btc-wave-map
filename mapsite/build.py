@@ -25,6 +25,7 @@ from wave.v3.data import OHLCV, closed_only, resample
 
 from . import explain as X
 from . import grader as G
+from . import levels as L
 from .interp import KST, interpretations
 from .render import render_html
 
@@ -198,6 +199,7 @@ def build(out: Path, frames: dict, png=True, now_utc=None) -> dict:
         tfs[tf] = dict(name=TF_KO[tf], n_bars=len(df), last_bar_utc=str(df.index[-1]),
                        candles=candles_for(df, tf, first), interpretations=its,
                        img=f"img/{tf}.png", log_scale=tf in ("w", "d"))
+        tfs[tf]["fib"] = L.fib_table(its, tfs[tf]["candles"], price)
         if png:
             draw_png(df, reps, tf, asof_kst, out / "img" / f"{tf}.png")
     data = dict(
@@ -207,7 +209,7 @@ def build(out: Path, frames: dict, png=True, now_utc=None) -> dict:
         price=round(price, 1), source=frames["source"],
         engine=f"v2 카운터 · 기준 ATR 배수 {P['base']} · 피벗 {P['N']}개 · 상위 {K_RANKED}개 카운트를 꼭짓점 기준으로 묶음 (파라미터 {P['hash']})",
         summary=summary_line({tf: v["interpretations"] for tf, v in tfs.items()}),
-        timeframes=tfs, backtests=BACKTESTS,
+        zones=L.build_zones(tfs, price), timeframes=tfs, backtests=BACKTESTS,
     )
     hist_path = out / "history.jsonl"
     G.append_history(hist_path, G.history_entry(data))

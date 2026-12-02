@@ -6,6 +6,8 @@ from __future__ import annotations
 import html
 import json
 
+from .levels import ZONE_NOTE
+
 LWC = "https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"
 
 
@@ -84,6 +86,26 @@ section.block>h2{font-size:17px;margin:0 0 8px}
 footer{margin-top:28px;color:var(--muted);font-size:12px}
 a{color:var(--accent)}
 .empty{color:var(--muted);padding:16px 0}
+.zones{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.zones .lbl{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-bottom:6px}
+.zone{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.zone:first-of-type{border-top:0;padding-top:2px}
+.zone .no{font-weight:700;color:var(--muted);grid-row:span 2}
+.zone .rng{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.zone .rng .d{font-size:13px;font-weight:600;margin-left:6px}
+.zone .src{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.zone .cnt{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}
+.zinv{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--chip);font-size:14px;overflow-wrap:anywhere}
+.znote{margin-top:6px;font-size:12px;color:var(--warn);font-weight:600}
+details.more{margin-top:6px;font-size:13px} details.more summary{cursor:pointer;color:var(--accent)}
+.tbtn{appearance:none;border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.tbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.legend .tbtn{margin-left:auto}
+td.pass{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.tag{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.main{background:var(--target);color:#fff}
+#fib h3{font-size:13px;color:var(--muted);margin:14px 0 4px;font-weight:600}
+#fib table{font-size:13px} #fib td,#fib th{padding:5px 4px}
 """
 
 JS = r"""
@@ -92,6 +114,7 @@ const D = JSON.parse(document.getElementById('wave-data').textContent);
 const TFS = ['w','d','4h','1h'];
 const KST = 9*3600;
 const fmt = v => v==null ? '-' : Math.round(v).toLocaleString('en-US');
+const pct = v => { if (v==null) return ''; const x = (v/D.price-1)*100; return (x>0?'+':'')+x.toFixed(1)+'%'; };
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tf = TFS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'd';
 let sel = 0;
@@ -107,7 +130,7 @@ tabs.innerHTML = TFS.map(k => {
 tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { tf = b.dataset.tf; sel = 0; history.replaceState(null,'','#'+tf); draw(); }});
 
 // ---------------- chart
-let chart=null, candle=null, line=null, plines=[];
+let chart=null, candle=null, line=null, plines=[], fibOn=true;
 const el = document.getElementById('chart');
 function theme(){
   return {layout:{background:{type:'solid',color:css('--panel')},textColor:css('--muted'),
@@ -157,9 +180,16 @@ function drawInterp(){
   const tg = it.target;
   if (tg) plines.push(candle.createPriceLine({price:tg.price, color:css('--target'), lineWidth:2, lineStyle:1,
     axisLabelVisible:true, title:'목표'}));
-  (it.targets||[]).filter(t => (!tg || t.price !== tg.price) && !t.unrealistic).slice(0,2).forEach(t =>
+  (it.targets||[]).filter(t => (!tg || t.price !== tg.price) && !t.unrealistic).forEach(t =>
     plines.push(candle.createPriceLine({price:t.price, color:css('--target'), lineWidth:1, lineStyle:1,
       axisLabelVisible:false, title:t.name})));
+  const F = T.fib;
+  if (fibOn && F){
+    const sc = T.log_scale ? 'log' : 'lin';
+    F.rows.filter(r => r.kind==='ext' || [0.382,0.5,0.618].includes(r.ratio)).forEach(r => { if (r[sc]!=null)
+      plines.push(candle.createPriceLine({price:r[sc], color:css('--muted'), lineWidth:1, lineStyle:4,
+        axisLabelVisible:false, title:'피보 '+r.label.replace(' 되돌림','')+(T.log_scale?'(로그)':'(선형)')})); });
+  }
   const c = T.candles, last = c[c.length-1].t + KST;
   const from = Math.min(pts[0].t + KST, c[Math.max(0, c.length-120)].t + KST);
   const span = last - from;
@@ -173,12 +203,14 @@ function card(it){
   if (!it) return '<div class="empty">이 시간 관점에서는 규칙을 통과한 카운트가 없습니다.</div>';
   const rows = it.points.map(p => `<tr><td><b>${esc(p.label)}</b></td><td>${esc(p.time_kst)}</td><td class="num">${fmt(p.price)}</td></tr>`).join('');
   const tg = it.target;
-  const tgHtml = tg ? `<div class="big tgt">${fmt(tg.price)}</div><div>${esc(tg.method)} <span class="note">(${esc(tg.name)})</span></div>`
+  const tgHtml = tg ? `<div class="big tgt">${fmt(tg.price)} <span class="note">${pct(tg.price)}</span></div><div>${esc(tg.method)} <span class="note">(${esc(tg.name)})</span></div>`
      : ((it.targets||[]).some(t => t.unrealistic) ? '<div class="note">계산된 목표가 현재가에서 70% 넘게 떨어져 있어 비현실적 목표로 보고 참고에서 뺐습니다 (요약·알림·채점 제외).</div>'
        : '<div class="note">현재가 기준 다음 방향 쪽에 남은 목표가 없습니다 (이미 지나감).</div>');
-  const others = (it.targets||[]).filter(t => !tg || t.price!==tg.price).map(t => t.unrealistic
-     ? `<li style="opacity:.55">${fmt(t.price)} — 비현실적 목표(참고 제외) · ${esc(t.method)}</li>`
-     : `<li>${fmt(t.price)} — ${esc(t.method)}</li>`).join('');
+  const trows = (it.targets||[]).map(t => {
+    const ahead = it.next_dir*(t.price - D.price) > 0;
+    const tag = t.unrealistic ? '<span class="tag">비현실적·참고 제외</span>' : (tg && t.price===tg.price ? '<span class="tag main">주 목표</span>' : (ahead ? '' : '<span class="tag">지남</span>'));
+    return `<tr${t.unrealistic?' style="opacity:.55"':''}><td class="num"><b>${fmt(t.price)}</b></td><td class="num">${pct(t.price)}</td><td>${esc(t.method)} ${tag}<div class="note">${esc(t.name)}</div></td></tr>`;}).join('');
+  const others = trows ? `<div class="tblwrap" style="margin-top:8px"><table><thead><tr><th class="num">목표가</th><th class="num">현재가 대비</th><th>계산법</th></tr></thead><tbody>${trows}</tbody></table></div>` : '';
   const pen = (it.penalties||[]).length ? '<ul class="plain">'+it.penalties.map(p => `<li>${esc(p.ko)} <span class="note">[${esc(p.raw)}]</span></li>`).join('')+'</ul>'
      : '<div class="note">표시된 감점 사유 없음.</div>';
   const alts = (it.alt_starts||[]).length ? `<h3>같은 꼭짓점, 다른 시작점 (${it.alt_starts.length}개 묶음)</h3><ul class="plain">`+
@@ -189,8 +221,8 @@ function card(it){
     <h3>꼭짓점 (KST)</h3><div class="tblwrap"><table><thead><tr><th>라벨</th><th>날짜</th><th class="num">가격</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${it.ratios?`<div class="note" style="margin-top:6px">파동 길이 비율: ${esc(it.ratios)}</div>`:''}
     <h3>근거 — 통과한 NEoWave 규칙</h3><ul class="plain">${it.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-    <h3>목표가와 계산법</h3>${tgHtml}${others?`<ul class="plain note" style="margin-top:6px">${others}</ul>`:''}
-    <h3>무효화 가격</h3><div class="big inv">${fmt(it.invalidation.price)}</div><div>${esc(it.invalidation.meaning)}</div>
+    <h3>목표가와 계산법 (전체 ${(it.targets||[]).length}개)</h3>${tgHtml}${others}
+    <h3>무효화 가격</h3><div class="big inv">${fmt(it.invalidation.price)} <span class="note">${pct(it.invalidation.price)}</span></div><div>${esc(it.invalidation.meaning)}</div>
     <h3>감점 이유</h3>${pen}
     <div class="note" style="margin-top:6px">점수 = 100 − 규칙 감점 − 하위 구조 감점 + 피보나치 비율 가점 + 파동 수 가점 (진행 중이면 −6). 작은 감점은 사유가 따로 표시되지 않을 수 있습니다.</div>
     ${alts}
@@ -206,9 +238,34 @@ function drawSide(){
 }
 document.getElementById('alts').addEventListener('click', e => { const b = e.target.closest('.alt'); if (b){ sel = +b.dataset.i; drawSide(); drawInterp(); }});
 
+function drawFib(){
+  const T = D.timeframes[tf], F = T.fib, box = document.getElementById('fib');
+  if (!F){ box.innerHTML = '<h3>피보나치 표</h3><div class="note">1위 해석에서 기준 스윙을 찾지 못했습니다.</div>'; return; }
+  const cell = (v, passed) => v==null ? '<td class="num">-</td>' : `<td class="num${passed?' pass':''}">${fmt(v)}<div class="note">${pct(v)}${passed?' · 지남':''}</div></td>`;
+  const row = r => `<tr><td>${esc(r.label)}</td>${cell(r.log, r.log_passed)}${cell(r.lin, r.lin_passed)}</tr>`;
+  const retr = F.rows.filter(r => r.kind==='retr'), ext = F.rows.filter(r => r.kind==='ext');
+  const head = '<thead><tr><th>레벨</th><th class="num">로그 가격</th><th class="num">선형 가격</th></tr></thead>';
+  box.innerHTML = `<h3>피보나치 표 · ${esc(T.name)} 1위 해석 기준</h3><div class="note">${esc(F.basis)} 로그 = 등락률(%) 기준, 선형 = 가격 차 기준. 취소선 = 이미 지나간 레벨.${T.log_scale?' 차트(로그 축)에는 로그 값을 그림.':' 차트에는 선형 값을 그림.'}</div>
+    <div class="tblwrap"><table>${head}<tbody>${retr.map(row).join('')}</tbody></table></div>
+    ${ext.length?`<h3>현재 ${F.swing_dir>0?'하락':'상승'} 구간 확장 (첫 파동 × k, 반등 꼭짓점에서)</h3><div class="tblwrap"><table>${head}<tbody>${ext.map(row).join('')}</tbody></table></div>`:''}`;
+}
+function zoneHtml(z, i){
+  const rng = z.low===z.high ? fmt(z.low) : `${fmt(z.low)} ~ ${fmt(z.high)}`;
+  const src = z.sources.slice(0,6).map(x => `${esc(x.text)} ${fmt(x.price)}`).join(' · ') + (z.sources.length>6 ? ` 외 ${z.sources.length-6}개` : '');
+  return `<div class="zone"><span class="no">${i}</span><div class="rng">${rng}<span class="d ${z.dist_pct<0?'inv':'tgt'}">${z.dist_pct>0?'+':''}${z.dist_pct}%</span><span class="cnt">관점 ${z.n_tf}개 · 근거 ${z.n_src}개</span></div><div class="src">${src}</div></div>`;
+}
+function drawZones(){
+  const Z = D.zones, box = document.getElementById('zonebody');
+  if (!Z || !(Z.zones||[]).length){ box.innerHTML = '<div class="note">현재가 앞쪽에 남은 목표가·피보나치 레벨이 없습니다.</div>'; return; }
+  const more = (Z.more||[]).length ? `<details class="more"><summary>다른 구간 ${Z.more.length}개 더 보기</summary>${Z.more.map((z,i) => zoneHtml(z, i+4)).join('')}</details>` : '';
+  const inv = Z.invalidation ? `<div class="zinv"><b class="inv">무효화</b> ${esc(Z.invalidation.text)}</div>` : '';
+  box.innerHTML = `<div class="note" style="margin-bottom:4px">${esc(Z.view)} 기준 · ${esc(Z.rule)}</div>` + Z.zones.map((z,i) => zoneHtml(z, i+1)).join('') + more + inv;
+}
+document.getElementById('fibbtn').addEventListener('click', e => { fibOn = !fibOn; e.currentTarget.setAttribute('aria-pressed', fibOn); drawInterp(); });
+
 function draw(){
   TFS.forEach(k => document.getElementById('tab-'+k).setAttribute('aria-selected', k===tf));
-  drawCandles(); drawSide(); drawInterp();
+  drawCandles(); drawSide(); drawInterp(); drawFib();
 }
 
 // ---------------- grading + backtests
@@ -231,7 +288,7 @@ function drawGrading(){
 }
 document.getElementById('bt').innerHTML = (D.backtests||[]).map(b => `<li><b>${esc(b.name)}</b> — ${esc(b.result)} <span class="note">(${esc(b.file)})</span></li>`).join('');
 
-initChart(); draw(); drawGrading();
+initChart(); drawZones(); draw(); drawGrading();
 window.__waveMapReady = true;
 })();
 """
@@ -258,13 +315,16 @@ def render_html(data: dict) -> str:
   <div class="asof">기준 {_esc(data['asof_kst'])} KST · {_esc(data['asof_utc'][:16])} UTC (마감된 봉까지)</div>
   <div class="disc" role="note">{_esc(data['disclaimer'])}</div>
   <div class="summary"><span class="lbl">관점별 1위 해석</span><span class="{cls}">{_esc(s['line'])}</span></div>
+  <section class="zones" aria-label="목표 구간"><span class="lbl">목표 구간 · 여러 관점의 목표가·피보나치가 겹치는 가격대 (상위 3)</span><div id="zonebody"></div>
+    <div class="znote">{_esc(ZONE_NOTE)}</div></section>
 </header>
 <nav class="tabs" id="tabs" role="tablist" aria-label="시간 관점"></nav>
 <div class="main" id="tfpanel" role="tabpanel">
   <div class="panel">
     <div id="chart" aria-label="캔들 차트와 파동 라벨"></div>
-    <div class="legend"><span><i style="border-color:var(--wave)"></i>파동 꼭짓점 연결</span><span><i style="border-top-style:dashed;border-color:var(--inv)"></i>무효화</span><span><i style="border-top-style:dotted;border-color:var(--target)"></i>목표 (굵은 선 = 주 목표)</span></div>
+    <div class="legend"><span><i style="border-color:var(--wave)"></i>파동 꼭짓점 연결</span><span><i style="border-top-style:dashed;border-color:var(--inv)"></i>무효화</span><span><i style="border-top-style:dotted;border-color:var(--target)"></i>목표 (굵은 선 = 주 목표)</span><span><i style="border-top-style:dotted;border-color:var(--muted)"></i>피보나치</span><button class="tbtn" id="fibbtn" aria-pressed="true">피보나치 표시</button></div>
     <div class="note" style="margin-top:6px">시간축은 한국 시간(KST). 라벨 뒤 ?는 아직 진행 중인 꼭짓점. <a id="png" href="#">PNG</a></div>
+    <div id="fib"></div>
   </div>
   <div class="panel">
     <div class="alts" id="alts" aria-label="해석 선택"></div>
