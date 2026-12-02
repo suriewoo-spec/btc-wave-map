@@ -3,6 +3,7 @@
   * the previous #1's invalidation price was touched since the previous run,
   * the previous #1's target price was touched since the previous run.
 When the #1 interpretation changed, the message also carries the top 3 목표 구간 (data.json zones).
+Every message also carries one 청산맵 line (top estimated clusters above/below) when available.
 One message per timeframe (events merged). Attachment = SITE_URL/img/<tf>.png when env SITE_URL
 is set. Dry run by default: messages are printed; pass --send (and set NTFY_TOPIC) to post.
 
@@ -19,6 +20,7 @@ import requests
 
 from .explain import DISCLAIMER
 from .levels import zone_lines
+from .liq.build import top_line as liq_line
 
 TF_KO = {"w": "주봉", "d": "일봉", "4h": "4시간", "1h": "1시간"}
 
@@ -91,6 +93,9 @@ def build_messages(prev: dict | None, new: dict, site_url: str | None = None) ->
             lines.append(f"현재 1위 목표 {_n(tg['price']) if tg else '-'} · 무효화 {_n(cur['invalidation']['price'])}")
         if "1위 해석 변경" in events:
             lines.extend(zone_lines(new.get("zones")))
+        ll = liq_line(new.get("liq"))
+        if ll:
+            lines.append(ll)
         lines.append(f"BTC {_n(new['price'])} · {new.get('asof_kst', '')} KST")
         lines.append(DISCLAIMER)
         m = dict(tf=tf, title=f"파동 지도 · {TF_KO[tf]} {'/'.join(events)}", body="\n".join(lines),

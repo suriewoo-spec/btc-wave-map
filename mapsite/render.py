@@ -20,18 +20,21 @@ CSS = r"""
   --bg:#f6f5f1;--panel:#ffffff;--text:#17181b;--muted:#5d6168;--line:#e3e1da;--grid:#eeece6;
   --up:#0f8a4b;--down:#d23a2f;--wave:#2357d9;--target:#0f8a4b;--inv:#d23a2f;--warnbg:#fff4e5;--warn:#8a4b00;
   --chip:#f0efe9;--accent:#2357d9;
+  --liqL:#2c7bb6;--liqS:#e66101;--liqLh:#123f66;--liqSh:#8a3300;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0e1013;--panel:#16191e;--text:#e9eaec;--muted:#9aa0a8;--line:#272b32;--grid:#1f2329;
     --up:#2fbf71;--down:#ff6159;--wave:#6c9bff;--target:#2fbf71;--inv:#ff6159;--warnbg:#2a2113;--warn:#f3c178;
     --chip:#20242b;--accent:#6c9bff;
+    --liqL:#5aa9e6;--liqS:#fdb863;--liqLh:#cfe6fa;--liqSh:#ffe3b8;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0e1013;--panel:#16191e;--text:#e9eaec;--muted:#9aa0a8;--line:#272b32;--grid:#1f2329;
   --up:#2fbf71;--down:#ff6159;--wave:#6c9bff;--target:#2fbf71;--inv:#ff6159;--warnbg:#2a2113;--warn:#f3c178;
   --chip:#20242b;--accent:#6c9bff;
+  --liqL:#5aa9e6;--liqS:#fdb863;--liqLh:#cfe6fa;--liqSh:#ffe3b8;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -106,6 +109,22 @@ td.pass{color:var(--muted);text-decoration:line-through;text-decoration-thicknes
 .tag.main{background:var(--target);color:#fff}
 #fib h3{font-size:13px;color:var(--muted);margin:14px 0 4px;font-weight:600}
 #fib table{font-size:13px} #fib td,#fib th{padding:5px 4px}
+.chartbox{position:relative}
+#liqcv{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+.legend i.sq{width:10px;height:10px;border:0;border-radius:2px;vertical-align:-1px}
+.legend .liqleg{display:none}
+.legend.liqon .liqleg{display:inline}
+.tbtn[disabled]{opacity:.45;cursor:not-allowed}
+.tag.liq{background:var(--warnbg);color:var(--warn);font-weight:600;white-space:normal}
+.liqgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:720px){.liqgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;align-items:baseline}
+.lc:first-of-type{border-top:0}
+.lc .no{font-weight:700;color:var(--muted)} .lc .r{font-weight:700;overflow-wrap:anywhere} .lc .u{font-weight:700;text-align:right}
+.lc .d{grid-column:2 / 4;font-size:12px;color:var(--muted)}
+.sideS{color:var(--liqS)} .sideL{color:var(--liqL)}
+.liqlim{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:13px;font-weight:600}
+.srcs li{font-size:13px} .srcs .ok{color:var(--up);font-weight:700} .srcs .bad{color:var(--down);font-weight:700}
 """
 
 JS = r"""
@@ -253,7 +272,8 @@ function drawFib(){
 function zoneHtml(z, i){
   const rng = z.low===z.high ? fmt(z.low) : `${fmt(z.low)} ~ ${fmt(z.high)}`;
   const src = z.sources.slice(0,6).map(x => `${esc(x.text)} ${fmt(x.price)}`).join(' · ') + (z.sources.length>6 ? ` 외 ${z.sources.length-6}개` : '');
-  return `<div class="zone"><span class="no">${i}</span><div class="rng">${rng}<span class="d ${z.dist_pct<0?'inv':'tgt'}">${z.dist_pct>0?'+':''}${z.dist_pct}%</span><span class="cnt">독립 관점 ${z.n_tf}개(가중 ${z.weight}) · 계산법 ${z.n_methods}개</span></div><div class="src">${src}</div></div>`;
+  const lq = z.liq ? `<div><span class="tag liq">청산 클러스터 겹침 · ${z.liq.side==='short'?'숏':'롱'} 청산 ${fmt(z.liq.low)}~${fmt(z.liq.high)} 추정 ${esc(z.liq.usd_ko)}</span></div>` : '';
+  return `<div class="zone"><span class="no">${i}</span><div class="rng">${rng}<span class="d ${z.dist_pct<0?'inv':'tgt'}">${z.dist_pct>0?'+':''}${z.dist_pct}%</span><span class="cnt">독립 관점 ${z.n_tf}개(가중 ${z.weight}) · 계산법 ${z.n_methods}개</span></div><div class="src">${src}</div>${lq}</div>`;
 }
 function drawZones(){
   const Z = D.zones, box = document.getElementById('zonebody');
@@ -266,9 +286,106 @@ function drawZones(){
 }
 document.getElementById('fibbtn').addEventListener('click', e => { fibOn = !fibOn; e.currentTarget.setAttribute('aria-pressed', fibOn); drawInterp(); });
 
+
+// ---------------- 청산맵 (estimated liquidation band on the 4시간·일봉 charts)
+const LQ = (D.liq && D.liq.ok) ? D.liq : null;
+const LIQ_TFS = ['4h','d'];
+let liqOn = true, liqSig = '';
+const cv = document.getElementById('liqcv'), liqbtn = document.getElementById('liqbtn');
+function liqActive(){ return !!(chart && LQ && liqOn && LIQ_TFS.includes(tf)); }
+function drawLiq(force){
+  const ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  const W = el.clientWidth, Hh = el.clientHeight;
+  if (!liqActive()){ if (cv.width){ cv.width = 0; cv.height = 0; } liqSig=''; return; }
+  const psw = chart.priceScale('right').width(), tsh = chart.timeScale().height();
+  const paneW = Math.max(0, W - psw), paneH = Math.max(0, Hh - tsh);
+  const y0 = candle.priceToCoordinate(LQ.price), y1 = candle.priceToCoordinate(LQ.price*1.1);
+  const sig = [W,Hh,psw,tsh,y0,y1].map(v => Math.round((v||0)*10)).join(',') + css('--liqS');
+  if (!force && sig === liqSig) return;
+  liqSig = sig;
+  cv.style.width = W+'px'; cv.style.height = Hh+'px'; cv.width = Math.round(W*dpr); cv.height = Math.round(Hh*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,Hh);
+  if (y0==null || y1==null) return;
+  const rows = Math.ceil(paneH), Lr = new Float64Array(rows+1), Sr = new Float64Array(rows+1);
+  const half = (LQ.bin_pct||0.1)/200;
+  LQ.bins.forEach(b => {
+    const ya = candle.priceToCoordinate(b[0]*(1+half)), yb = candle.priceToCoordinate(b[0]*(1-half));
+    if (ya==null || yb==null) return;
+    let a = Math.max(0, Math.floor(Math.min(ya,yb))), z = Math.min(rows, Math.ceil(Math.max(ya,yb)));
+    if (z <= a) z = a+1; if (a >= rows || z <= 0) return;
+    const n = z-a;
+    for (let r=a; r<z && r<=rows; r++){ Lr[r] += b[1]/n; Sr[r] += b[2]/n; }
+  });
+  let mx = 0; for (let r=0; r<=rows; r++) mx = Math.max(mx, Lr[r], Sr[r]);
+  if (mx <= 0) return;
+  const maxW = paneW*0.32, cS = css('--liqS'), cL = css('--liqL');
+  ctx.globalAlpha = 0.6;
+  for (let r=0; r<=rows; r++){
+    if (Sr[r] > 0){ ctx.fillStyle = cS; const w = Sr[r]/mx*maxW; ctx.fillRect(paneW-w, r, w, 1); }
+    if (Lr[r] > 0){ ctx.fillStyle = cL; const w = Lr[r]/mx*maxW; ctx.fillRect(paneW-w, r, w, 1); }
+  }
+  ctx.globalAlpha = 1;
+  const H = (LQ.hl && LQ.hl.bins) || [];
+  let hm = 0; H.forEach(b => hm = Math.max(hm, b[1], b[2]));
+  if (hm > 0) H.forEach(b => {
+    const y = candle.priceToCoordinate(b[0]); if (y==null || y<0 || y>paneH) return;
+    [[b[1],'--liqLh'],[b[2],'--liqSh']].forEach(([v,c]) => { if (v>0){ const w = Math.max(4, v/hm*paneW*0.16);
+      ctx.fillStyle = css(c); ctx.fillRect(paneW-w, Math.round(y)-1, w, 2); }});
+  });
+  ctx.fillStyle = css('--muted'); ctx.font = '11px -apple-system,sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('청산맵(추정)', paneW-4, 12);
+}
+function liqLoop(){ if (liqActive()) drawLiq(false); requestAnimationFrame(liqLoop); }
+function updateLiqBtn(){
+  const ok = !!LQ && LIQ_TFS.includes(tf);
+  liqbtn.disabled = !ok; liqbtn.setAttribute('aria-pressed', ok && liqOn);
+  liqbtn.title = !LQ ? '청산맵 데이터 없음' : (ok ? '' : '4시간·일봉 차트에서만 표시');
+  document.querySelector('.legend').classList.toggle('liqon', ok && liqOn);
+  drawLiq(true);
+}
+liqbtn.addEventListener('click', () => { liqOn = !liqOn; updateLiqBtn(); });
+const usdk = v => { v = +v||0; return v>=1e8 ? '$'+(v/1e8).toFixed(1)+'억' : (v>=1e4 ? '$'+Math.round(v/1e4).toLocaleString('en-US')+'만' : '$'+Math.round(v).toLocaleString('en-US')); };
+function drawLiqCard(){
+  const box = document.getElementById('liqbody'), Q = D.liq;
+  if (!Q){ box.innerHTML = '<div class="note">이번 빌드에는 청산맵이 없습니다.</div>'; return; }
+  const srcs = (Q.sources||[]).map(x => `<li><span class="${x.ok?'ok':'bad'}">${x.ok?'수신':'실패'}</span> ${esc(x.name)} <span class="note">${esc(x.detail)}</span></li>`).join('');
+  const lim = `<div class="liqlim">${esc(Q.limits||'추정치·실제 주문 아님·방향 예측 아님')}</div>`;
+  if (!Q.ok){ box.innerHTML = `<div class="note">청산맵을 만들지 못했습니다: ${esc(Q.error||'')}</div><ul class="plain srcs">${srcs}</ul>${lim}`; return; }
+  const row = (c,i) => `<div class="lc"><span class="no">${i+1}</span><span class="r ${c.side==='short'?'sideS':'sideL'}">${fmt(c.low)} ~ ${fmt(c.high)}</span><span class="u">${esc(c.usd_ko)}</span><span class="d">현재가 대비 ${c.dist_pct>0?'+':''}${c.dist_pct}% · 중심 ${fmt(c.peak)}</span></div>`;
+  const list = (a, t) => `<div><h3 class="note" style="margin:6px 0 2px">${t}</h3>${a.length?a.map(row).join(''):'<div class="note">없음</div>'}</div>`;
+  const imb = (Q.imbalance||[]).map(m => `<li>±${m.span_pct}% 안: 위(숏 청산) ${esc(m.above_ko)} / 아래(롱 청산) ${esc(m.below_ko)} → <b>${m.ratio==null?'-':m.ratio+'배'}</b> ${m.ratio==null?'':(m.ratio>1.15?'(위쪽이 더 두꺼움)':(m.ratio<0.87?'(아래쪽이 더 두꺼움)':'(비슷함)'))}</li>`).join('');
+  const V = Q.validation;
+  const vs = V ? `<p class="note" style="margin:4px 0 0">${esc(V.from_utc)} UTC 이후 ${V.hours}시간. 예측한 상위 3개 클러스터에 가격이 닿은 시간 ${V.n_touch}번 중 <b>${V.n_hit}번(${V.hit_rate==null?'-':V.hit_rate+'%'})</b>에 실제 청산 급증(${esc(V.spike_rule)})이 같이 있었습니다.
+     비교: 아무 시간이나 고르면 롱 ${V.long.base_rate??'-'}% · 숏 ${V.short.base_rate??'-'}%, <b>같은 크기로 움직였지만 클러스터에 안 닿은 시간은 롱 ${V.long.ctrl_rate??'-'}% · 숏 ${V.short.ctrl_rate??'-'}%</b>.
+     (롱 ${V.long.n_hit}/${V.long.n_touch}, 숏 ${V.short.n_hit}/${V.short.n_touch}) 모델이 지운 양과 실제 청산액의 순위 상관 ${V.rank_corr??'-'}.
+     → 큰 움직임이면 원래 청산이 많이 나므로, 클러스터만의 추가 효과는 '터치 적중률 − 안 닿은 시간 비율' 정도로 보세요.</p>` : '<p class="note">Gate.io 실제 청산 기록이 부족해 검증 수치가 없습니다.</p>';
+  const H = Q.hl;
+  let hl = '<div class="note">하이퍼리퀴드 실제 포지션 데이터 없음.</div>';
+  if (H){
+    const lt = Object.entries(H.long_to||{}).sort((a,b)=>b[0]-a[0]).map(([k,v]) => `<li>${fmt(+k)}까지 내리면: 롱 ${usdk(v)}</li>`).join('');
+    const st = Object.entries(H.short_to||{}).sort((a,b)=>a[0]-b[0]).map(([k,v]) => `<li>${fmt(+k)}까지 오르면: 숏 ${usdk(v)}</li>`).join('');
+    const topb = (i, cls) => (H.bins||[]).filter(b => b[i]>0).sort((a,b)=>b[i]-a[i]).slice(0,3).map(b => `<span class="${cls}">${fmt(b[0])} ${usdk(b[i])}</span>`).join(' · ') || '없음';
+    hl = `<p class="note" style="margin:2px 0 6px">리더보드 상위 ${H.n_addr}개 주소(계정가치·30일 거래량 기준)의 BTC 포지션 청산가를 실제로 조회해 0.5% 칸으로 합산. 조회 ${esc((H.asof_utc||'').slice(0,16))} UTC.</p>
+      <div>BTC 포지션 ${H.n_pos}개 · 롱 ${H.n_long}개 ${usdk(H.long_usd)} · 숏 ${H.n_short}개 ${usdk(H.short_usd)}</div>
+      <div class="liqgrid" style="margin-top:6px"><ul class="plain">${lt||'<li class="note">현재가 아래 기준가 없음</li>'}</ul><ul class="plain">${st||'<li class="note">현재가 위 기준가 없음</li>'}</ul></div>
+      <div class="note" style="margin-top:4px">가장 큰 칸 — 숏: ${topb(2,'sideS')} / 롱: ${topb(1,'sideL')}</div>`;
+  }
+  const okx = Q.okx_recent ? `<li>OKX 최근 실제 청산 ${Q.okx_recent.n}건(약 ${Q.okx_recent.minutes}분, ~${esc(Q.okx_recent.until_utc)} UTC): 롱 ${esc(Q.okx_recent.long_ko)} · 숏 ${esc(Q.okx_recent.short_ko)}</li>` : '';
+  const ven = (Q.venues||[]).map(v => `${esc(v.name)} ${v.bars}시간(~${esc(v.last_utc)})`).join(' · ');
+  box.innerHTML = `<p class="note" style="margin:0 0 8px">기준 ${esc(Q.asof_kst)} KST · 현재가 ${fmt(Q.price)} · 4시간·일봉 차트 오른쪽 띠로도 표시 (주황 = 위쪽 숏 청산, 파랑 = 아래쪽 롱 청산)</p>
+    <div class="liqgrid">${list(Q.top_above||[], '위쪽 숏 청산 클러스터 상위 3 (가격이 오르면 터짐)')}${list(Q.top_below||[], '아래쪽 롱 청산 클러스터 상위 3 (가격이 내리면 터짐)')}</div>
+    <h3 class="note" style="margin:12px 0 2px">위아래 불균형 (위 ÷ 아래)</h3><ul class="plain">${imb}</ul>
+    <h3 class="note" style="margin:12px 0 2px">하이퍼리퀴드 실제 포지션 (상위 ${H?H.n_addr:'N'}개 주소, 전체 아님)</h3>${hl}
+    <h3 class="note" style="margin:12px 0 2px">검증 — 과거 클러스터 터치 vs Gate.io 실제 청산</h3>${vs}
+    <h3 class="note" style="margin:12px 0 2px">데이터 출처</h3><ul class="plain srcs">${srcs}${okx}</ul>
+    <div class="note">모델에 들어간 OI: ${ven||'-'}</div>
+    <details class="more"><summary>계산 방법</summary><p class="note">${esc(Q.method||'')}</p></details>
+    ${lim}`;
+}
+
 function draw(){
   TFS.forEach(k => document.getElementById('tab-'+k).setAttribute('aria-selected', k===tf));
-  drawCandles(); drawSide(); drawInterp(); drawFib();
+  drawCandles(); drawSide(); drawInterp(); drawFib(); updateLiqBtn();
 }
 
 // ---------------- grading + backtests
@@ -291,7 +408,7 @@ function drawGrading(){
 }
 document.getElementById('bt').innerHTML = (D.backtests||[]).map(b => `<li><b>${esc(b.name)}</b> — ${esc(b.result)} <span class="note">(${esc(b.file)})</span></li>`).join('');
 
-initChart(); drawZones(); draw(); drawGrading();
+initChart(); drawZones(); drawLiqCard(); draw(); drawGrading(); requestAnimationFrame(liqLoop);
 window.__waveMapReady = true;
 })();
 """
@@ -324,8 +441,8 @@ def render_html(data: dict) -> str:
 <nav class="tabs" id="tabs" role="tablist" aria-label="시간 관점"></nav>
 <div class="main" id="tfpanel" role="tabpanel">
   <div class="panel">
-    <div id="chart" aria-label="캔들 차트와 파동 라벨"></div>
-    <div class="legend"><span><i style="border-color:var(--wave)"></i>파동 꼭짓점 연결</span><span><i style="border-top-style:dashed;border-color:var(--inv)"></i>무효화</span><span><i style="border-top-style:dotted;border-color:var(--target)"></i>목표 (굵은 선 = 주 목표)</span><span><i style="border-top-style:dotted;border-color:var(--muted)"></i>피보나치</span><button class="tbtn" id="fibbtn" aria-pressed="true">피보나치 표시</button></div>
+    <div class="chartbox"><div id="chart" aria-label="캔들 차트와 파동 라벨"></div><canvas id="liqcv" aria-hidden="true"></canvas></div>
+    <div class="legend"><span><i style="border-color:var(--wave)"></i>파동 꼭짓점 연결</span><span><i style="border-top-style:dashed;border-color:var(--inv)"></i>무효화</span><span><i style="border-top-style:dotted;border-color:var(--target)"></i>목표 (굵은 선 = 주 목표)</span><span><i style="border-top-style:dotted;border-color:var(--muted)"></i>피보나치</span><span class="liqleg"><i class="sq" style="background:var(--liqS)"></i>숏 청산(위·추정)</span><span class="liqleg"><i class="sq" style="background:var(--liqL)"></i>롱 청산(아래·추정)</span><span class="liqleg"><i style="border-color:var(--liqSh)"></i><i style="border-color:var(--liqLh);margin-left:-3px"></i>하이퍼리퀴드 실제(일부)</span><button class="tbtn" id="liqbtn" aria-pressed="true" title="4시간·일봉 차트에서만">청산맵 표시</button><button class="tbtn" id="fibbtn" aria-pressed="true" style="margin-left:0">피보나치 표시</button></div>
     <div class="note" style="margin-top:6px">시간축은 한국 시간(KST). 라벨 뒤 ?는 아직 진행 중인 꼭짓점. <a id="png" href="#">PNG</a></div>
     <div id="fib"></div>
   </div>
@@ -334,6 +451,7 @@ def render_html(data: dict) -> str:
     <div id="card"></div>
   </div>
 </div>
+<section class="block panel" id="liq" aria-label="청산맵"><h2>청산맵 <span class="note">(추정 · 시장 전체 아님)</span></h2><div id="liqbody"></div></section>
 <section class="block panel"><h2>채점 기록</h2><div id="grading"></div></section>
 <section class="block panel"><h2>과거 백테스트 결과 요약</h2>
   <p class="note">이 카운팅 엔진으로 만든 매매 규칙은 모든 검증에서 불합격했습니다. 그래서 이 페이지는 진입·손절을 내지 않고 해석만 보여 줍니다.</p>

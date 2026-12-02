@@ -1,6 +1,8 @@
 # 파동 지도 (information only, no orders): every 4 hours at minute 11 UTC, rebuild the static
 # site in docs/ and send ntfy messages only when something changed. Assumes this folder
 # (wave-signal/) is the repository root. Secret NTFY_TOPIC (without it: dry run, print only).
+# 청산맵: the build also refreshes docs/liq_state/ (OKX, Gate.io, data.binance.vision, Hyperliquid;
+# each optional) and the log prints which sources worked from this runner.
 # Variable SITE_URL (e.g. the GitHub Pages URL) for the PNG attachment link (optional).
 name: wave-map
 

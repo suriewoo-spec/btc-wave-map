@@ -181,7 +181,8 @@ def draw_png(df, reps, tf, asof_kst, path: Path):
 
 
 # ------------------------------------------------------------------ main build
-def build(out: Path, frames: dict, png=True, now_utc=None) -> dict:
+def build(out: Path, frames: dict, png=True, now_utc=None, liq_state: Path | None = None,
+          liq_network: bool = True) -> dict:
     P = _params()
     asof = frames["asof"]
     price = float(frames["h1"]["close"].iloc[-1])
@@ -202,6 +203,15 @@ def build(out: Path, frames: dict, png=True, now_utc=None) -> dict:
         tfs[tf]["fib"] = L.fib_table(its, tfs[tf]["candles"], price)
         if png:
             draw_png(df, reps, tf, asof_kst, out / "img" / f"{tf}.png")
+    zones = L.build_zones(tfs, price)
+    liq = None
+    if liq_state is not None:
+        try:
+            from .liq.build import build_liq
+            liq = build_liq(frames["h1"], price, Path(liq_state), zones=zones, network=liq_network)
+        except Exception as e:  # noqa: BLE001 - the wave map must still build
+            liq = dict(ok=False, error=f"{type(e).__name__}: {e}"[:200], sources=[])
+            print(f"[liq] build failed: {liq['error']}")
     data = dict(
         title="파동 지도 · BTC", disclaimer=X.DISCLAIMER,
         generated_utc=str((now_utc or pd.Timestamp.now(tz="UTC")).floor("s")),
@@ -209,7 +219,7 @@ def build(out: Path, frames: dict, png=True, now_utc=None) -> dict:
         price=round(price, 1), source=frames["source"],
         engine=f"v2 카운터 · 기준 ATR 배수 {P['base']} · 피벗 {P['N']}개 · 상위 {K_RANKED}개 카운트를 꼭짓점 기준으로 묶음 (파라미터 {P['hash']})",
         summary=summary_line({tf: v["interpretations"] for tf, v in tfs.items()}),
-        zones=L.build_zones(tfs, price), timeframes=tfs, backtests=BACKTESTS,
+        zones=zones, liq=liq, timeframes=tfs, backtests=BACKTESTS,
     )
     hist_path = out / "history.jsonl"
     G.append_history(hist_path, G.history_entry(data))
@@ -227,12 +237,20 @@ def main(argv=None):
     ap.add_argument("--asof", default=None, help="with --local: frozen time (default data/asof.json)")
     ap.add_argument("--source", default="auto")
     ap.add_argument("--no-png", action="store_true")
+    ap.add_argument("--no-liq", action="store_true", help="skip the 청산맵 (default: on unless --local)")
+    ap.add_argument("--liq-state", default=None, help="rolling state dir (default: <out>/liq_state)")
     a = ap.parse_args(argv)
     t0 = time.time()
     frames = local_frames(a.asof) if a.local else fetch_frames(a.source)
-    data = build(Path(a.out), frames, png=not a.no_png)
+    liq_state = None if (a.no_liq or a.local) else Path(a.liq_state or Path(a.out) / "liq_state")
+    data = build(Path(a.out), frames, png=not a.no_png, liq_state=liq_state)
     print(f"built {a.out} in {time.time() - t0:.1f}s · {data['asof_kst']} KST · BTC {data['price']:,.0f}")
     print(data["summary"]["line"])
+    lq = data.get("liq") or {}
+    if lq.get("ok"):
+        from .liq.build import top_line
+        print(top_line(lq, 3))
+        print("liq sources:", " | ".join(f"{x['name']}={'OK' if x['ok'] else 'FAIL'}" for x in lq.get("sources", [])))
     for tf, v in data["timeframes"].items():
         it = v["interpretations"][:1]
         if it:
