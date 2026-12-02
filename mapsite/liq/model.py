@@ -76,6 +76,7 @@ def clusters(grid: Grid, notional: np.ndarray, price: float, side: str, n: int =
     sm = np.convolve(x, np.ones(2 * w + 1), mode="same")
     raw: list[list[int]] = []  # [a, b) bin windows; adjacent windows (gap <= 0.3%) merge into one cluster
     x0 = x.copy()
+    own = np.full(len(x), -1)  # each bin belongs to at most one cluster (no double counting)
     for _ in range(4 * n):
         if len(raw) >= n:
             break
@@ -91,11 +92,14 @@ def clusters(grid: Grid, notional: np.ndarray, price: float, side: str, n: int =
                     and max(r[1], b) - min(r[0], a) <= MAX_W_BINS), None)
         if hit:
             hit[0], hit[1] = min(hit[0], a), max(hit[1], b)
+            cid = raw.index(hit)
         else:
             raw.append([a, b])
+            cid = len(raw) - 1
+        own[a:b] = np.where(own[a:b] == -1, cid, own[a:b])
     out = []
-    for a, b in raw[:n]:
-        seg = x0[a:b]
+    for cid, (a, b) in enumerate(raw[:n]):
+        seg = np.where(own[a:b] == cid, x0[a:b], 0.0)
         usd = float(seg.sum())
         if usd <= 0:
             continue

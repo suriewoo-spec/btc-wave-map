@@ -137,3 +137,14 @@ def test_render_and_notify_include_liq(tmp_path):
             its[0]["id"] = "something-else"
     msgs = build_messages(prev, data)
     assert msgs and all("청산맵(추정): 위 숏청산 61,900~62,100 $3.0억" in m["body"] for m in msgs)
+
+
+def test_clusters_do_not_overlap():
+    g = M.Grid(50, 200)
+    S = np.zeros(g.n)
+    k = g.idx(np.array([110.0]))[0]
+    S[k - 12:k + 12] = np.linspace(1, 3, 24) * 1e7
+    up = M.clusters(g, S, 100.0, "short")
+    rs = sorted((c["low"], c["high"]) for c in up)
+    assert all(rs[i][1] < rs[i + 1][0] for i in range(len(rs) - 1))
+    assert sum(c["usd"] for c in up) <= S.sum() + 1  # no bin counted twice
