@@ -1,0 +1,25 @@
+{
+ "frozen_utc": "2026-12-02T13:46:56.475015+00:00",
+ "strategy_list_sha256": "8b8b4843e6571ce9c6cff314b88c60ec12c2192901385082c28a22b218fba9d7",
+ "base_best": "V03_ema4h_20_50_LO",
+ "final_selected": "V11_voltarget_on_best",
+ "vt_params": {
+  "target_vol": 0.4,
+  "cap": 2.0,
+  "days": 30
+ },
+ "low_n_fallback": false,
+ "train_scores": {
+  "V01_ema4h_20_50_LS": -0.3035,
+  "V02_ema4h_50_200_LS": 0.6614,
+  "V03_ema4h_20_50_LO": 0.065,
+  "V04_ema4h_50_200_LO": 0.6579,
+  "V05_donch1d_20_10": 2.2698,
+  "V06_donch1d_55_20": 0.663,
+  "V07_sma200_LS": -0.1201,
+  "V08_sma200_LO": 0.2421,
+  "V09_tsmom90_LS": 0.699,
+  "V10_tsmom180_LS": -0.139,
+  "V11_voltarget_on_best": 0.3426
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "engine": "v3",
+ "base": 2.0,
+ "N": 13,
+ "K": 5,
+ "rule": "any3+1d",
+ "max_stop": 0.12,
+ "trig": "T1T2",
+ "be": false,
+ "vp": false,
+ "selected_on": "TRAIN 2019-09-01..2022-12-31 BTCUSDT only",
+ "data_asof": "2026-12-02 12:00:00+00:00",
+ "protocol_hash": "57753dcb25aca586",
+ "frozen_utc": "2026-12-02T14:37:27.949505+00:00",
+ "hash": "02eea18bfea2c633"
+}

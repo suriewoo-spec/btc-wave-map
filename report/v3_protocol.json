@@ -1,0 +1,138 @@
+{
+ "title": "Engine v3 (multi-degree nested NEoWave counter) validation protocol",
+ "written_utc": "2026-12-02T14:23:20.237415+00:00",
+ "status": "pre-declared before ANY v3 backtest (TRAIN or HOLDOUT) and before any holdout-coin result of any engine",
+ "TRAIN": {
+  "market": "BTCUSDT Binance USDT-M perp 1h/4h; daily = Bitstamp BTC/USD daily before 2019-09-09 then perp resampled; weekly = that daily resampled (weeks start Monday UTC)",
+  "period": [
+   "2019-09-01",
+   "2023-01-01 (exclusive)"
+  ],
+  "note": "ALL v3 parameters are chosen on TRAIN only. BTC 2023+ is already seen: reported separately as '이미 본 구간(참고용)', never used for selection or gate."
+ },
+ "counter": {
+  "per_degree": "engine v2 counter (CounterV2) on each timeframe's own bars, frozen v2 settings base ATR multiple 2.0, N 13, top-K 5; not re-tuned",
+  "degrees": [
+   "1w",
+   "1d",
+   "4h",
+   "1h"
+  ],
+  "1h_recount": "every 1h close"
+ },
+ "grid": {
+  "rule": [
+   "any3",
+   "any3+1d",
+   "any3+4h",
+   "all4"
+  ],
+  "max_stop": [
+   0.05,
+   0.08,
+   0.12
+  ],
+  "trig": [
+   "T1",
+   "T1T2"
+  ],
+  "be": [
+   false
+  ],
+  "vp": [
+   false
+  ]
+ },
+ "fixed": {
+  "one position at a time per coin, long and short": true,
+  "MIN_RR": 1.0,
+  "max_hold_days": 30,
+  "TP": "nearest 4h/1d target >= 1R, TP2 next >= TP1+0.5R; fallback 1h targets, then 1.5R/2.5R",
+  "vp": "if on: 7-day volume-profile TP pull-in + strong-HVN entry filter (filt_x 1.0) from wave/extras.py"
+ },
+ "selection_rule": "TRAIN book (one position, all v3 entries): among grid points with >= 60 TRAIN trades pick max profit factor (tie: higher expectancy); if none has >= 60 trades use >= 40. Frozen to report/v3_frozen_params.json with hash before the holdout run.",
+ "HOLDOUT": {
+  "coins": [
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "ADAUSDT"
+  ],
+  "data": "Binance USDT-M perp 1h (spot 1h before the first perp bar is used only for count warm-up); 4h/1d/1w resampled from 1h; Binance funding history",
+  "trade_period": "from 14 days after the first perp bar to the frozen data time 2026-12-02 12:00 UTC (entries only inside)",
+  "run_policy": "each coin exactly once with frozen params; run logged (UTC time + param hash) in report/v3_holdout_run_log.json BEFORE simulation; a rerun requires --force and is labelled CONTAMINATED"
+ },
+ "costs": {
+  "base": "fee 0.05% + slippage 0.02% per side, funding at each stamp held",
+  "sensitivity": "slippage 0.10% per side (fee 0.05% + 0.10%), reported, not gated"
+ },
+ "gate": {
+  "pooled": {
+   "trades_min": 100,
+   "expectancy_after_costs": "> 0",
+   "profit_factor_min": 1.3,
+   "random_entry_percentile_min": 95,
+   "random_control": "same trade count per coin, same direction, same stop/TP distances and management, random entry bar inside that coin's trade period; 500 Monte-Carlo runs; statistic = pooled mean pnl per trade",
+   "maxdd_1x_max": 0.25,
+   "maxdd_book": "equal-weight book: 1/6 of capital per coin sleeve at the common start (cash until the coin's trade period starts), no rebalancing, 1x, mark-to-market hourly"
+  },
+  "per_coin": "profit factor >= 1.2 on at least 4 of the 6 coins (per-coin trades, expectancy, PF, MaxDD and random percentile are reported too)",
+  "PASS": "all pooled conditions AND the per-coin condition, at base costs"
+ },
+ "comparisons": {
+  "v2": "engine v2 (4h-only) with its frozen params (report/v2_frozen_params.json, hash e6eabb44b9ccacc1) on the same coins/periods: S1-S4 combined book, S5, S4; first look, logged in the same run log",
+  "references": [
+   "buy & hold per coin and equal-weight",
+   "4h EMA20/50 stop-and-reverse per coin and equal-weight"
+  ]
+ },
+ "aggregation": "pooled metrics over all trades of the 6 coins; equal-weight book for drawdown/CAGR; per-coin metrics separately",
+ "amendments": [
+  {
+   "utc": "2026-12-02T14:24:56.559934+00:00",
+   "reason": "user instruction relayed by coordinator: PRIMARY validation = BTC re-validation by anchored walk-forward (BTC data already seen); altcoins become a secondary reference check. Written before ANY v3 backtest had been run (only count snapshots / data download done; no v3 or v2 result on any coin or period had been computed).",
+   "label": "every BTC result is labelled '재검증(이미 본 데이터 재사용)'",
+   "grid_changed": {
+    "rule": [
+     "any3",
+     "any3+1d",
+     "any3+4h",
+     "all4"
+    ],
+    "max_stop": [
+     0.05,
+     0.08,
+     0.12
+    ],
+    "trig": [
+     "T1",
+     "T1T2"
+    ],
+    "be": "fixed False",
+    "vp": "fixed False",
+    "size": 24,
+    "note": "grid reduced from 96 to 24 before any run; applies to both the walk-forward and the BTC-TRAIN freeze for the altcoin check"
+   },
+   "PRIMARY_BTC_walkforward": {
+    "data": "1h/4h: Bitstamp BTC/USD spot (2013-09 warm-up, 2014-01 on) before the first Binance perp bar (2019-09-08), Binance USDT-M perp after; 1d: Bitstamp daily before 2019-09-09 then perp resampled; 1w: that daily resampled (Monday weeks). Funding 0 on spot segment, actual funding on perp. Frozen data time 2026-12-02 12:00 UTC.",
+    "folds": "anchored: for test year Y+1 in 2017..2026, tune on entries 2014-01-01 .. (Y+1)-01-01, test on entries in year Y+1 (2026 = to the frozen data time); each test year simulated from flat with the fold's params",
+    "fold_selection": "max PF among the 24 configs with tune-window trades >= 10 x tune-window years; if none, >= 5 x years; if none, the config with the most trades (tie: PF)",
+    "stitched_OOS": "all test-year trades concatenated in time; equity compounded across years at 1x",
+    "gate": {
+     "trades_min": 100,
+     "expectancy": "> 0 after base costs",
+     "pf_min": 1.3,
+     "maxdd_1x_max": 0.25,
+     "random_entry_percentile_min": 95,
+     "random_control": "500 MC; each OOS trade re-entered at a random bar of its own test year with same direction, stop/TP distances, management",
+     "DSR": "Deflated Sharpe Ratio (Bailey & Lopez de Prado 2014) on per-trade returns of the stitched OOS track, N_trials = 500 (honest project total estimate: v1 30 configs x 6 books = 180, v2 180, v2 post-holdout extras 11 x 6 = 66, trend study 11, v3 24 -> 461, rounded up to 500), variance of trial Sharpe = variance of per-trade Sharpe of the 24 v3 configs over 2014-01..2026-12 (proxy); PASS needs DSR probability >= 0.95 (p < 0.05)",
+     "also_reported": "per-year results and number of positive OOS years; slippage 0.10%/side sensitivity (not gated)"
+    }
+   },
+   "SECONDARY_altcoins": "unchanged coin list / data / costs / once-only run log, params frozen on BTC TRAIN 2019-09-01..2022-12-31 (selection rule as in the original protocol on the 24-config grid); reported as a robustness reference, NOT the gate. v2 comparison and references unchanged."
+  }
+ ],
+ "sha256_16": "57753dcb25aca586"
+}

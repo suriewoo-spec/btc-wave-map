@@ -1,0 +1,291 @@
+"""index.html for 파동 지도. One self-contained page: the data is embedded as JSON (the page also
+opens from file://), the chart library is TradingView lightweight-charts (Apache-2.0) pinned to
+an exact version on unpkg."""
+from __future__ import annotations
+
+import html
+import json
+
+LWC = "https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"
+
+
+def _esc(s) -> str:
+    return html.escape(str(s), quote=True)
+
+
+CSS = r"""
+:root{
+  --bg:#f6f5f1;--panel:#ffffff;--text:#17181b;--muted:#5d6168;--line:#e3e1da;--grid:#eeece6;
+  --up:#0f8a4b;--down:#d23a2f;--wave:#2357d9;--target:#0f8a4b;--inv:#d23a2f;--warnbg:#fff4e5;--warn:#8a4b00;
+  --chip:#f0efe9;--accent:#2357d9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1013;--panel:#16191e;--text:#e9eaec;--muted:#9aa0a8;--line:#272b32;--grid:#1f2329;
+    --up:#2fbf71;--down:#ff6159;--wave:#6c9bff;--target:#2fbf71;--inv:#ff6159;--warnbg:#2a2113;--warn:#f3c178;
+    --chip:#20242b;--accent:#6c9bff;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1013;--panel:#16191e;--text:#e9eaec;--muted:#9aa0a8;--line:#272b32;--grid:#1f2329;
+  --up:#2fbf71;--down:#ff6159;--wave:#6c9bff;--target:#2fbf71;--inv:#ff6159;--warnbg:#2a2113;--warn:#f3c178;
+  --chip:#20242b;--accent:#6c9bff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  -webkit-text-size-adjust:100%;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+header{padding:18px 0 8px}
+.brand{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.brand h1{font-size:18px;margin:0;letter-spacing:-.01em}
+.brand .sub{color:var(--muted);font-size:13px}
+.price{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:6px 0 0}
+.asof{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.disc{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:600;font-size:14px}
+.summary{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:600}
+.summary .lbl{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-bottom:2px}
+.summary .conflict{color:var(--down)} .summary .agree{color:var(--up)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tab{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 4px;font:inherit;font-weight:600;cursor:pointer;min-width:0}
+.tab small{display:block;font-weight:500;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tab .up{color:var(--up)} .tab .down{color:var(--down)}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:980px){.main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+#chart{width:100%;height:380px}
+@media (min-width:980px){#chart{height:540px}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.alts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.alt{appearance:none;border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;max-width:100%;text-align:left}
+.alt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.card h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.card .en{color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.chip{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.chip.up{color:var(--up);font-weight:700}.chip.down{color:var(--down);font-weight:700}
+.card h3{font-size:13px;color:var(--muted);margin:16px 0 6px;font-weight:600;letter-spacing:.02em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ul.plain{margin:0;padding-left:18px}
+ul.plain li{margin:3px 0}
+.big{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.tgt{color:var(--target)} .inv{color:var(--inv)}
+.note{color:var(--muted);font-size:13px}
+section.block{margin-top:22px}
+section.block>h2{font-size:17px;margin:0 0 8px}
+.bt li{margin:6px 0}
+.bt b{font-weight:600}
+footer{margin-top:28px;color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+.empty{color:var(--muted);padding:16px 0}
+"""
+
+JS = r"""
+(function(){
+const D = JSON.parse(document.getElementById('wave-data').textContent);
+const TFS = ['w','d','4h','1h'];
+const KST = 9*3600;
+const fmt = v => v==null ? '-' : Math.round(v).toLocaleString('en-US');
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tf = TFS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'd';
+let sel = 0;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// ---------------- tabs
+const tabs = document.getElementById('tabs');
+tabs.innerHTML = TFS.map(k => {
+  const it = (D.timeframes[k].interpretations||[])[0];
+  const v = it ? `<small class="${it.next_dir>0?'up':'down'}">${esc(it.view)}</small>` : '<small>해석 없음</small>';
+  return `<button class="tab" role="tab" id="tab-${k}" aria-controls="tfpanel" data-tf="${k}">${esc(D.timeframes[k].name)}${v}</button>`;
+}).join('');
+tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { tf = b.dataset.tf; sel = 0; history.replaceState(null,'','#'+tf); draw(); }});
+
+// ---------------- chart
+let chart=null, candle=null, line=null, plines=[];
+const el = document.getElementById('chart');
+function theme(){
+  return {layout:{background:{type:'solid',color:css('--panel')},textColor:css('--muted'),
+          fontFamily:'-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif'},
+          grid:{vertLines:{color:css('--grid')},horzLines:{color:css('--grid')}},
+          rightPriceScale:{borderColor:css('--line')}, timeScale:{borderColor:css('--line')}};
+}
+function initChart(){
+  if (!window.LightweightCharts){ el.innerHTML = '<div class="empty">차트 라이브러리를 불러오지 못했습니다. 아래 PNG 스냅숏을 보세요.</div>'; return; }
+  chart = LightweightCharts.createChart(el, Object.assign(theme(), {width:el.clientWidth, height:el.clientHeight,
+    crosshair:{mode:0}, localization:{locale:'ko-KR', priceFormatter:p => Math.round(p).toLocaleString('en-US')},
+    timeScale:{borderColor:css('--line'), rightOffset:6, minBarSpacing:0.05}}));
+  candle = chart.addCandlestickSeries({upColor:css('--up'),downColor:css('--down'),wickUpColor:css('--up'),
+    wickDownColor:css('--down'),borderVisible:false,priceLineVisible:false});
+  line = chart.addLineSeries({color:css('--wave'),lineWidth:2,priceLineVisible:false,lastValueVisible:false,
+    crosshairMarkerVisible:false});
+  new ResizeObserver(() => chart.resize(el.clientWidth, el.clientHeight)).observe(el);
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  (mq.addEventListener ? mq.addEventListener.bind(mq,'change') : mq.addListener.bind(mq))(() => {
+    chart.applyOptions(theme());
+    candle.applyOptions({upColor:css('--up'),downColor:css('--down'),wickUpColor:css('--up'),wickDownColor:css('--down')});
+    line.applyOptions({color:css('--wave')}); drawInterp();
+  });
+}
+function drawCandles(){
+  if (!chart) return;
+  const T = D.timeframes[tf];
+  candle.setData(T.candles.map(b => ({time:b.t+KST, open:b.o, high:b.h, low:b.l, close:b.c})));
+  chart.priceScale('right').applyOptions({mode: T.log_scale ? 1 : 0});
+  chart.applyOptions({timeScale:{timeVisible: tf==='4h'||tf==='1h', secondsVisible:false}});
+}
+function drawInterp(){
+  if (!chart) return;
+  const T = D.timeframes[tf], it = (T.interpretations||[])[sel];
+  plines.forEach(p => candle.removePriceLine(p)); plines = [];
+  if (!it){ line.setData([]); line.setMarkers([]); chart.timeScale().fitContent(); return; }
+  const pts = it.points;
+  line.setData(pts.map(p => ({time:p.t+KST, value:p.price})));
+  const col = css('--wave');
+  line.setMarkers(pts.map((p,i) => {
+    const ref = i>0 ? pts[i-1].price : pts[i+1].price;
+    const high = i>0 ? p.price > ref : p.price > ref;
+    return {time:p.t+KST, position: high ? 'aboveBar':'belowBar', color:col, shape:'circle', text:p.label};
+  }));
+  plines.push(candle.createPriceLine({price:it.invalidation.price, color:css('--inv'), lineWidth:1, lineStyle:2,
+    axisLabelVisible:true, title:'무효화'}));
+  const tg = it.target;
+  if (tg) plines.push(candle.createPriceLine({price:tg.price, color:css('--target'), lineWidth:2, lineStyle:1,
+    axisLabelVisible:true, title:'목표'}));
+  (it.targets||[]).filter(t => (!tg || t.price !== tg.price) && !t.unrealistic).slice(0,2).forEach(t =>
+    plines.push(candle.createPriceLine({price:t.price, color:css('--target'), lineWidth:1, lineStyle:1,
+      axisLabelVisible:false, title:t.name})));
+  const c = T.candles, last = c[c.length-1].t + KST;
+  const from = Math.min(pts[0].t + KST, c[Math.max(0, c.length-120)].t + KST);
+  const span = last - from;
+  try { chart.timeScale().setVisibleRange({from: from - span*0.04, to: last}); }
+  catch(e){ chart.timeScale().fitContent(); }
+}
+
+// ---------------- interpretation switcher + card
+function dirChip(it){ return `<span class="chip ${it.next_dir>0?'up':'down'}">${esc(it.view)} · 다음 ${it.next_dir>0?'상승':'하락'}</span>`; }
+function card(it){
+  if (!it) return '<div class="empty">이 시간 관점에서는 규칙을 통과한 카운트가 없습니다.</div>';
+  const rows = it.points.map(p => `<tr><td><b>${esc(p.label)}</b></td><td>${esc(p.time_kst)}</td><td class="num">${fmt(p.price)}</td></tr>`).join('');
+  const tg = it.target;
+  const tgHtml = tg ? `<div class="big tgt">${fmt(tg.price)}</div><div>${esc(tg.method)} <span class="note">(${esc(tg.name)})</span></div>`
+     : ((it.targets||[]).some(t => t.unrealistic) ? '<div class="note">계산된 목표가 현재가에서 70% 넘게 떨어져 있어 비현실적 목표로 보고 참고에서 뺐습니다 (요약·알림·채점 제외).</div>'
+       : '<div class="note">현재가 기준 다음 방향 쪽에 남은 목표가 없습니다 (이미 지나감).</div>');
+  const others = (it.targets||[]).filter(t => !tg || t.price!==tg.price).map(t => t.unrealistic
+     ? `<li style="opacity:.55">${fmt(t.price)} — 비현실적 목표(참고 제외) · ${esc(t.method)}</li>`
+     : `<li>${fmt(t.price)} — ${esc(t.method)}</li>`).join('');
+  const pen = (it.penalties||[]).length ? '<ul class="plain">'+it.penalties.map(p => `<li>${esc(p.ko)} <span class="note">[${esc(p.raw)}]</span></li>`).join('')+'</ul>'
+     : '<div class="note">표시된 감점 사유 없음.</div>';
+  const alts = (it.alt_starts||[]).length ? `<h3>같은 꼭짓점, 다른 시작점 (${it.alt_starts.length}개 묶음)</h3><ul class="plain">`+
+     it.alt_starts.map(a => `<li>0 = ${esc(a.time_kst)} · ${fmt(a.price)} (점수 ${a.score})</li>`).join('')+'</ul>' : '';
+  return `<div class="card">
+    <h2>${esc(it.name_ko)}</h2><div class="en">${esc(it.name_en)}</div>
+    <div class="chips">${dirChip(it)}<span class="chip">${it.complete?'완성된 패턴':'진행 중'}</span><span class="chip">점수 ${it.score}</span><span class="chip">카운트 ${it.n_counts}개 묶음</span></div>
+    <h3>꼭짓점 (KST)</h3><div class="tblwrap"><table><thead><tr><th>라벨</th><th>날짜</th><th class="num">가격</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${it.ratios?`<div class="note" style="margin-top:6px">파동 길이 비율: ${esc(it.ratios)}</div>`:''}
+    <h3>근거 — 통과한 NEoWave 규칙</h3><ul class="plain">${it.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+    <h3>목표가와 계산법</h3>${tgHtml}${others?`<ul class="plain note" style="margin-top:6px">${others}</ul>`:''}
+    <h3>무효화 가격</h3><div class="big inv">${fmt(it.invalidation.price)}</div><div>${esc(it.invalidation.meaning)}</div>
+    <h3>감점 이유</h3>${pen}
+    <div class="note" style="margin-top:6px">점수 = 100 − 규칙 감점 − 하위 구조 감점 + 피보나치 비율 가점 + 파동 수 가점 (진행 중이면 −6). 작은 감점은 사유가 따로 표시되지 않을 수 있습니다.</div>
+    ${alts}
+  </div>`;
+}
+function drawSide(){
+  const T = D.timeframes[tf], its = T.interpretations||[];
+  document.getElementById('alts').innerHTML = its.map((it,i) =>
+    `<button class="alt" aria-pressed="${i===sel}" data-i="${i}">해석 ${i+1} · ${esc(it.name_ko)} · ${it.next_dir>0?'상승':'하락'} · ${Math.round(it.score)}점</button>`).join('');
+  document.getElementById('card').innerHTML = card(its[sel]);
+  document.getElementById('png').href = T.img;
+  document.getElementById('png').textContent = `${T.name} PNG 스냅숏`;
+}
+document.getElementById('alts').addEventListener('click', e => { const b = e.target.closest('.alt'); if (b){ sel = +b.dataset.i; drawSide(); drawInterp(); }});
+
+function draw(){
+  TFS.forEach(k => document.getElementById('tab-'+k).setAttribute('aria-selected', k===tf));
+  drawCandles(); drawSide(); drawInterp();
+}
+
+// ---------------- grading + backtests
+function gradeTable(rows, head){
+  if (!rows.length) return '<div class="note">아직 채점할 기록이 없습니다.</div>';
+  return `<div class="tblwrap"><table><thead><tr><th>${head}</th><th class="num">건수</th><th class="num">목표 먼저</th><th class="num">무효화 먼저</th><th class="num">미결</th><th class="num">적중률</th></tr></thead><tbody>`+
+    rows.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.n}</td><td class="num">${r.target}</td><td class="num">${r.invalid}</td><td class="num">${r.open + r.no_target}</td><td class="num">${r.hit_rate==null?'-':r.hit_rate+'%'}</td></tr>`).join('')+'</tbody></table></div>';
+}
+function drawGrading(){
+  const G = D.grading||{}, TFN = {w:'주봉',d:'일봉','4h':'4시간','1h':'1시간'}, OUT = {target:'목표 먼저',invalid:'무효화 먼저',open:'미결',no_target:'목표 없음'};
+  const byTf = (G.by_tf||[]).map(r => Object.assign({label:TFN[r.key]||r.key}, r));
+  const fam = {}; TFS.forEach(k => (D.timeframes[k].interpretations||[]).forEach(i => fam[i.family]=i.family_ko));
+  const byPat = (G.by_pattern||[]).map(r => Object.assign({label:fam[r.key]||r.key}, r));
+  const recent = (G.predictions||[]).slice(0,12).map(p => `<tr><td>${esc(TFN[p.tf])}</td><td>${esc(p.name_ko)}</td><td>${esc((p.start_utc||'').slice(0,16))}</td><td class="num">${fmt(p.target)}</td><td class="num">${fmt(p.invalidation)}</td><td>${esc(OUT[p.outcome]||p.outcome)}</td></tr>`).join('');
+  document.getElementById('grading').innerHTML =
+    `<p class="note">${esc(G.rule||'')} 기록 시작: ${esc((G.first_run||'-').slice(0,16))} UTC · 실행 ${G.n_runs||0}회. 과거 구간을 거꾸로 채워 넣지 않았습니다 — 지금부터 쌓이는 기록만 셉니다.</p>
+     <h3 class="note">시간 관점별</h3>${gradeTable(byTf,'관점')}
+     <h3 class="note">패턴별</h3>${gradeTable(byPat,'패턴')}
+     <h3 class="note">최근 1위 해석</h3>${recent?`<div class="tblwrap"><table><thead><tr><th>관점</th><th>해석</th><th>시작(UTC)</th><th class="num">목표</th><th class="num">무효화</th><th>결과</th></tr></thead><tbody>${recent}</tbody></table></div>`:'<div class="note">없음</div>'}`;
+}
+document.getElementById('bt').innerHTML = (D.backtests||[]).map(b => `<li><b>${esc(b.name)}</b> — ${esc(b.result)} <span class="note">(${esc(b.file)})</span></li>`).join('');
+
+initChart(); draw(); drawGrading();
+window.__waveMapReady = true;
+})();
+"""
+
+
+def render_html(data: dict) -> str:
+    s = data["summary"]
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    cls = "conflict" if s["conflict"] else "agree"
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파동 지도 BTC</title>
+<meta name="description" content="BTC 주봉·일봉·4시간·1시간 자동 파동 카운팅 해석. {_esc(data['disclaimer'])}">
+<style>{CSS}</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><h1>파동 지도 · BTC</h1><span class="sub">NEoWave 자동 카운팅 해석</span></div>
+  <div class="price">${data['price']:,.0f}</div>
+  <div class="asof">기준 {_esc(data['asof_kst'])} KST · {_esc(data['asof_utc'][:16])} UTC (마감된 봉까지)</div>
+  <div class="disc" role="note">{_esc(data['disclaimer'])}</div>
+  <div class="summary"><span class="lbl">관점별 1위 해석</span><span class="{cls}">{_esc(s['line'])}</span></div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="시간 관점"></nav>
+<div class="main" id="tfpanel" role="tabpanel">
+  <div class="panel">
+    <div id="chart" aria-label="캔들 차트와 파동 라벨"></div>
+    <div class="legend"><span><i style="border-color:var(--wave)"></i>파동 꼭짓점 연결</span><span><i style="border-top-style:dashed;border-color:var(--inv)"></i>무효화</span><span><i style="border-top-style:dotted;border-color:var(--target)"></i>목표 (굵은 선 = 주 목표)</span></div>
+    <div class="note" style="margin-top:6px">시간축은 한국 시간(KST). 라벨 뒤 ?는 아직 진행 중인 꼭짓점. <a id="png" href="#">PNG</a></div>
+  </div>
+  <div class="panel">
+    <div class="alts" id="alts" aria-label="해석 선택"></div>
+    <div id="card"></div>
+  </div>
+</div>
+<section class="block panel"><h2>채점 기록</h2><div id="grading"></div></section>
+<section class="block panel"><h2>과거 백테스트 결과 요약</h2>
+  <p class="note">이 카운팅 엔진으로 만든 매매 규칙은 모든 검증에서 불합격했습니다. 그래서 이 페이지는 진입·손절을 내지 않고 해석만 보여 줍니다.</p>
+  <ul class="plain bt" id="bt"></ul>
+</section>
+<footer>
+  <div>데이터: {_esc(data['source'])}</div>
+  <div>엔진: {_esc(data['engine'])}</div>
+  <div>생성 {_esc(data['generated_utc'][:19])} UTC · 차트 TradingView Lightweight Charts (Apache-2.0)</div>
+  <div style="margin-top:6px;font-weight:600">{_esc(data['disclaimer'])}</div>
+</footer>
+</div>
+<script type="application/json" id="wave-data">{blob}</script>
+<script src="{LWC}"></script>
+<script>{JS}</script>
+</body>
+</html>
+"""

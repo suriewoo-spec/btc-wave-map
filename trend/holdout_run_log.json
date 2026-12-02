@@ -1,0 +1,55 @@
+{
+ "runs": [
+  {
+   "run_utc": "2026-12-02T13:49:05.573868+00:00",
+   "contaminated": false,
+   "strategy_list_sha256": "8b8b4843e6571ce9c6cff314b88c60ec12c2192901385082c28a22b218fba9d7",
+   "final_selected": "V11_voltarget_on_best",
+   "variants_run": [
+    "V01_ema4h_20_50_LS",
+    "V02_ema4h_50_200_LS",
+    "V03_ema4h_20_50_LO",
+    "V04_ema4h_50_200_LO",
+    "V05_donch1d_20_10",
+    "V06_donch1d_55_20",
+    "V07_sma200_LS",
+    "V08_sma200_LO",
+    "V09_tsmom90_LS",
+    "V10_tsmom180_LS",
+    "V11_voltarget_on_best"
+   ],
+   "costs": [
+    "base_0.07pct",
+    "stress_0.15pct"
+   ],
+   "gate": {
+    "trades": {
+     "value": 95,
+     "need": 50,
+     "ok": true
+    },
+    "expectancy": {
+     "value": 0.0541981007713475,
+     "need": ">0",
+     "ok": true
+    },
+    "pf": {
+     "value": 5.439141409720898,
+     "need": 1.3,
+     "ok": true
+    },
+    "max_dd_1x": {
+     "value": 0.2824145937144912,
+     "need": 0.25,
+     "ok": false
+    },
+    "random_pctile": {
+     "value": 100.0,
+     "need": 95,
+     "ok": true
+    },
+    "PASS": false
+   }
+  }
+ ]
+}

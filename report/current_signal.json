@@ -1,0 +1,500 @@
+{
+ "asof_utc": "2026-12-02 12:00:00+00:00",
+ "last_4h_close": "2026-12-02 12:00:00+00:00",
+ "price": 60008.0,
+ "direction": "long",
+ "setup": "S4",
+ "status": "triggered",
+ "entry": 60008.0,
+ "stop": 57831.0,
+ "tp1": 69818.02,
+ "tp2": 78439.39,
+ "invalidation": 57831.0,
+ "higher_degree_trend": "up",
+ "consensus_up": 5,
+ "consensus_down": 0,
+ "setups": [
+  {
+   "setup": "S4",
+   "direction": "long",
+   "status": "triggered",
+   "trigger_level": 59154.65,
+   "entry": 60008.0,
+   "stop": 57831.0,
+   "tp1": 69818.02,
+   "tp2": 78439.39,
+   "invalidation": 57831.0,
+   "rr_ok": true,
+   "consensus": 5,
+   "s5_ok": true,
+   "from_pattern": "triangle-contracting",
+   "backtest_verdict": "FAIL"
+  }
+ ],
+ "top_counts": [
+  {
+   "pattern": "triangle-contracting",
+   "family": "triangle-c",
+   "level": 0,
+   "complete": true,
+   "score": 103.5,
+   "direction": "down",
+   "next_dir": "up",
+   "invalidation": 57831.0,
+   "targets": [
+    {
+     "name": "0.618 widest",
+     "price": 69818.02
+    },
+    {
+     "name": "1.0 widest",
+     "price": 78439.39
+    }
+   ],
+   "points": [
+    {
+     "label": "0",
+     "bar": 15727,
+     "time": "2026-11-11 20:00:00+00:00",
+     "price": 74771.4
+    },
+    {
+     "label": "A",
+     "bar": 15783,
+     "time": "2026-11-21 04:00:00+00:00",
+     "price": 55126.7
+    },
+    {
+     "label": "B",
+     "bar": 15797,
+     "time": "2026-11-23 12:00:00+00:00",
+     "price": 64572.8
+    },
+    {
+     "label": "C",
+     "bar": 15809,
+     "time": "2026-11-25 12:00:00+00:00",
+     "price": 57256.5
+    },
+    {
+     "label": "D",
+     "bar": 15820,
+     "time": "2026-11-27 08:00:00+00:00",
+     "price": 62206.9
+    },
+    {
+     "label": "E",
+     "bar": 15841,
+     "time": "2026-11-30 20:00:00+00:00",
+     "price": 57831.0
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pattern": "flat-partial",
+   "family": "flat",
+   "level": 0,
+   "complete": false,
+   "score": 98.5,
+   "direction": "up",
+   "next_dir": "up",
+   "invalidation": 57831.0,
+   "targets": [
+    {
+     "name": "c=0.618a",
+     "price": 60871.95
+    },
+    {
+     "name": "c=a",
+     "price": 62831.07
+    },
+    {
+     "name": "c=1.618a",
+     "price": 66134.94
+    }
+   ],
+   "points": [
+    {
+     "label": "0",
+     "bar": 15809,
+     "time": "2026-11-25 12:00:00+00:00",
+     "price": 57256.5
+    },
+    {
+     "label": "A",
+     "bar": 15820,
+     "time": "2026-11-27 08:00:00+00:00",
+     "price": 62206.9
+    },
+    {
+     "label": "B",
+     "bar": 15841,
+     "time": "2026-11-30 20:00:00+00:00",
+     "price": 57831.0
+    },
+    {
+     "label": "C?",
+     "bar": 15844,
+     "time": "2026-12-01 08:00:00+00:00",
+     "price": 61479.0
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pattern": "triangle-contracting",
+   "family": "triangle-c",
+   "level": 0,
+   "complete": true,
+   "score": 97.78,
+   "direction": "down",
+   "next_dir": "up",
+   "invalidation": 57831.0,
+   "targets": [
+    {
+     "name": "0.618 widest",
+     "price": 64692.79
+    },
+    {
+     "name": "1.0 widest",
+     "price": 69335.47
+    }
+   ],
+   "points": [
+    {
+     "label": "0",
+     "bar": 15748,
+     "time": "2026-11-15 08:00:00+00:00",
+     "price": 66093.2
+    },
+    {
+     "label": "A",
+     "bar": 15783,
+     "time": "2026-11-21 04:00:00+00:00",
+     "price": 55126.7
+    },
+    {
+     "label": "B",
+     "bar": 15797,
+     "time": "2026-11-23 12:00:00+00:00",
+     "price": 64572.8
+    },
+    {
+     "label": "C",
+     "bar": 15809,
+     "time": "2026-11-25 12:00:00+00:00",
+     "price": 57256.5
+    },
+    {
+     "label": "D",
+     "bar": 15820,
+     "time": "2026-11-27 08:00:00+00:00",
+     "price": 62206.9
+    },
+    {
+     "label": "E",
+     "bar": 15841,
+     "time": "2026-11-30 20:00:00+00:00",
+     "price": 57831.0
+    }
+   ],
+   "notes": [
+    "T(b)<T(a) with b>61.8% (AMB-7 penalty)"
+   ]
+  },
+  {
+   "pattern": "triangle-contracting",
+   "family": "triangle-c",
+   "level": 0,
+   "complete": true,
+   "score": 97.5,
+   "direction": "down",
+   "next_dir": "up",
+   "invalidation": 57831.0,
+   "targets": [
+    {
+     "name": "0.618 widest",
+     "price": 67141.25
+    },
+    {
+     "name": "1.0 widest",
+     "price": 73631.15
+    }
+   ],
+   "points": [
+    {
+     "label": "0",
+     "bar": 15737,
+     "time": "2026-11-13 12:00:00+00:00",
+     "price": 70188.0
+    },
+    {
+     "label": "A",
+     "bar": 15783,
+     "time": "2026-11-21 04:00:00+00:00",
+     "price": 55126.7
+    },
+    {
+     "label": "B",
+     "bar": 15797,
+     "time": "2026-11-23 12:00:00+00:00",
+     "price": 64572.8
+    },
+    {
+     "label": "C",
+     "bar": 15809,
+     "time": "2026-11-25 12:00:00+00:00",
+     "price": 57256.5
+    },
+    {
+     "label": "D",
+     "bar": 15820,
+     "time": "2026-11-27 08:00:00+00:00",
+     "price": 62206.9
+    },
+    {
+     "label": "E",
+     "bar": 15841,
+     "time": "2026-11-30 20:00:00+00:00",
+     "price": 57831.0
+    }
+   ],
+   "notes": [
+    "T(b)<T(a) with b>61.8% (AMB-7 penalty)"
+   ]
+  },
+  {
+   "pattern": "triangle-contracting",
+   "family": "triangle-c",
+   "level": 0,
+   "complete": true,
+   "score": 97.5,
+   "direction": "down",
+   "next_dir": "up",
+   "invalidation": 57831.0,
+   "targets": [
+    {
+     "name": "0.618 widest",
+     "price": 62292.48
+    },
+    {
+     "name": "1.0 widest",
+     "price": 65220.71
+    }
+   ],
+   "points": [
+    {
+     "label": "0",
+     "bar": 15797,
+     "time": "2026-11-23 12:00:00+00:00",
+     "price": 64572.8
+    },
+    {
+     "label": "A",
+     "bar": 15809,
+     "time": "2026-11-25 12:00:00+00:00",
+     "price": 57256.5
+    },
+    {
+     "label": "B",
+     "bar": 15820,
+     "time": "2026-11-27 08:00:00+00:00",
+     "price": 62206.9
+    },
+    {
+     "label": "C",
+     "bar": 15832,
+     "time": "2026-11-29 08:00:00+00:00",
+     "price": 58200.1
+    },
+    {
+     "label": "D",
+     "bar": 15834,
+     "time": "2026-11-29 16:00:00+00:00",
+     "price": 60985.0
+    },
+    {
+     "label": "E",
+     "bar": 15841,
+     "time": "2026-11-30 20:00:00+00:00",
+     "price": 57831.0
+    }
+   ],
+   "notes": [
+    "T(b)<T(a) with b>61.8% (AMB-7 penalty)"
+   ]
+  }
+ ],
+ "daily_top_counts": [
+  {
+   "pattern": "zigzag-normal",
+   "family": "zigzag",
+   "level": 1,
+   "complete": true,
+   "score": 106.66,
+   "direction": "down",
+   "next_dir": "up",
+   "invalidation": 55081.31,
+   "targets": [
+    {
+     "name": "61.8% retr",
+     "price": 87453.81
+    },
+    {
+     "name": "pattern start",
+     "price": 116381.0
+    }
+   ],
+   "points": [
+    {
+     "label": "0",
+     "bar": 5184,
+     "time": "2025-10-27 00:00:00+00:00",
+     "price": 116381.0
+    },
+    {
+     "label": "A",
+     "bar": 5209,
+     "time": "2025-11-21 00:00:00+00:00",
+     "price": 80537.0
+    },
+    {
+     "label": "B",
+     "bar": 5263,
+     "time": "2026-01-14 00:00:00+00:00",
+     "price": 97939.0
+    },
+    {
+     "label": "C",
+     "bar": 5574,
+     "time": "2026-11-21 00:00:00+00:00",
+     "price": 55081.31
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pattern": "triangle-contracting",
+   "family": "triangle-c",
+   "level": 2,
+   "complete": true,
+   "score": 103.5,
+   "direction": "up",
+   "next_dir": "down",
+   "invalidation": 87373.64,
+   "targets": [
+    {
+     "name": "0.618 widest",
+     "price": 53586.93
+    },
+    {
+     "name": "1.0 widest",
+     "price": 39611.21
+    }
+   ],
+   "points": [
+    {
+     "label": "0",
+     "bar": 4736,
+     "time": "2024-08-05 00:00:00+00:00",
+     "price": 49577.0
+    },
+    {
+     "label": "A",
+     "bar": 4904,
+     "time": "2025-01-20 00:00:00+00:00",
+     "price": 109356.0
+    },
+    {
+     "label": "B",
+     "bar": 4981,
+     "time": "2025-04-07 00:00:00+00:00",
+     "price": 74434.0
+    },
+    {
+     "label": "C",
+     "bar": 5163,
+     "time": "2025-10-06 00:00:00+00:00",
+     "price": 126272.0
+    },
+    {
+     "label": "D",
+     "bar": 5431,
+     "time": "2026-07-01 00:00:00+00:00",
+     "price": 57734.63
+    },
+    {
+     "label": "E",
+     "bar": 5513,
+     "time": "2026-09-21 00:00:00+00:00",
+     "price": 87373.64
+    }
+   ],
+   "notes": []
+  },
+  {
+   "pattern": "impulse-partial",
+   "family": "impulse",
+   "level": 1,
+   "complete": false,
+   "score": 102.38,
+   "direction": "down",
+   "next_dir": "down",
+   "invalidation": 80537.0,
+   "targets": [
+    {
+     "name": "w4 38.2%",
+     "price": 68625.53
+    },
+    {
+     "name": "w5=w1",
+     "price": 47489.66
+    }
+   ],
+   "points": [
+    {
+     "label": "0",
+     "bar": 5184,
+     "time": "2025-10-27 00:00:00+00:00",
+     "price": 116381.0
+    },
+    {
+     "label": "1",
+     "bar": 5209,
+     "time": "2025-11-21 00:00:00+00:00",
+     "price": 80537.0
+    },
+    {
+     "label": "2",
+     "bar": 5263,
+     "time": "2026-01-14 00:00:00+00:00",
+     "price": 97939.0
+    },
+    {
+     "label": "3",
+     "bar": 5574,
+     "time": "2026-11-21 00:00:00+00:00",
+     "price": 55081.31
+    },
+    {
+     "label": "4?",
+     "bar": 5576,
+     "time": "2026-11-23 00:00:00+00:00",
+     "price": 64504.62
+    }
+   ],
+   "notes": []
+  }
+ ],
+ "warning": "Backtest go-live gate: S1=FAIL, S2=FAIL, S3=FAIL, S4=FAIL, COMBINED=FAIL, S5=FAIL. Research output only, not a trade instruction.",
+ "params": {
+  "base": 2.0,
+  "N": 13,
+  "max_stop": 0.08,
+  "X": 5,
+  "K": 5,
+  "selected_on": "TRAIN 2019-09-01..2022-12-31 only",
+  "data_asof": "2026-12-02 12:00:00+00:00"
+ }
+}

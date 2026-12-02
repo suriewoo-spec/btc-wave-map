@@ -1,0 +1,44 @@
+{
+  "runs": [
+    {
+      "utc": "2026-12-02T13:56:54.657101+00:00",
+      "v2_param_hash": "e6eabb44b9ccacc1",
+      "v2_params": {
+        "engine": "v2",
+        "base": 2.0,
+        "N": 13,
+        "max_stop": 0.12,
+        "X": 4,
+        "K": 5,
+        "corr_kinds": [
+          "zigzag",
+          "flat",
+          "double",
+          "comb-tri",
+          "triple",
+          "diametric"
+        ],
+        "selected_on": "TRAIN 2019-09-01..2022-12-31 only (Binance USDT-M 1h/4h + Bitstamp daily)",
+        "data_asof": "2026-12-02 12:00:00+00:00",
+        "frozen_utc": "2026-12-02T13:54:27.272711+00:00",
+        "hash": "e6eabb44b9ccacc1"
+      },
+      "v1_param_hash": "13bfab38cfd18770",
+      "v1_params": {
+        "base": 2.0,
+        "N": 13,
+        "max_stop": 0.08,
+        "X": 5,
+        "K": 5,
+        "selected_on": "TRAIN 2019-09-01..2022-12-31 only",
+        "data_asof": "2026-12-02 12:00:00+00:00"
+      },
+      "contaminated": false,
+      "holdout": [
+        "2014-01-01 00:00:00+00:00",
+        "2019-09-01 00:00:00+00:00"
+      ],
+      "note": "first look at HOLDOUT for both v2 and v1"
+    }
+  ]
+}

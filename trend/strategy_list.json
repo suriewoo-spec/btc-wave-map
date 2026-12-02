@@ -1,0 +1,141 @@
+{
+ "created_utc": "2026-12-02T13:42:53.208882Z",
+ "note": "Pre-declared BEFORE any backtest result was computed. No variants may be added after results are seen.",
+ "variants": [
+  {
+   "id": "V01_ema4h_20_50_LS",
+   "family": "ema_cross",
+   "tf": "4h",
+   "fast": 20,
+   "slow": 50,
+   "mode": "long_short",
+   "desc": "4h EMA20/EMA50: fast>slow long, fast<slow short (always in)"
+  },
+  {
+   "id": "V02_ema4h_50_200_LS",
+   "family": "ema_cross",
+   "tf": "4h",
+   "fast": 50,
+   "slow": 200,
+   "mode": "long_short",
+   "desc": "4h EMA50/EMA200 always in"
+  },
+  {
+   "id": "V03_ema4h_20_50_LO",
+   "family": "ema_cross",
+   "tf": "4h",
+   "fast": 20,
+   "slow": 50,
+   "mode": "long_flat",
+   "desc": "4h EMA20/50 long or flat"
+  },
+  {
+   "id": "V04_ema4h_50_200_LO",
+   "family": "ema_cross",
+   "tf": "4h",
+   "fast": 50,
+   "slow": 200,
+   "mode": "long_flat",
+   "desc": "4h EMA50/200 long or flat"
+  },
+  {
+   "id": "V05_donch1d_20_10",
+   "family": "donchian",
+   "tf": "1d",
+   "entry": 20,
+   "exit": 10,
+   "atr_n": 20,
+   "atr_stop": 2.0,
+   "mode": "long_short",
+   "desc": "Daily close breaks prior 20d high/low (fresh cross) -> enter next open; exit on close beyond prior 10d low/high (next open) or intrabar stop 2xATR20 from fill; opposite breakout reverses"
+  },
+  {
+   "id": "V06_donch1d_55_20",
+   "family": "donchian",
+   "tf": "1d",
+   "entry": 55,
+   "exit": 20,
+   "atr_n": 20,
+   "atr_stop": 2.0,
+   "mode": "long_short",
+   "desc": "Turtle system 2 style, same mechanics as V05"
+  },
+  {
+   "id": "V07_sma200_LS",
+   "family": "sma_regime",
+   "tf": "1d",
+   "n": 200,
+   "mode": "long_short",
+   "desc": "Daily close > SMA200 long, < short; next day open"
+  },
+  {
+   "id": "V08_sma200_LO",
+   "family": "sma_regime",
+   "tf": "1d",
+   "n": 200,
+   "mode": "long_flat",
+   "desc": "Daily close > SMA200 long, else flat"
+  },
+  {
+   "id": "V09_tsmom90_LS",
+   "family": "tsmom",
+   "tf": "1d",
+   "lookback": 90,
+   "rebalance": "weekly (Sunday close -> Monday open UTC)",
+   "mode": "long_short",
+   "desc": "sign of 90-day return"
+  },
+  {
+   "id": "V10_tsmom180_LS",
+   "family": "tsmom",
+   "tf": "1d",
+   "lookback": 180,
+   "rebalance": "weekly (Sunday close -> Monday open UTC)",
+   "mode": "long_short",
+   "desc": "sign of 180-day return"
+  },
+  {
+   "id": "V11_voltarget_on_best",
+   "family": "vol_target",
+   "base": "best of V01-V10 on TRAIN",
+   "target_ann_vol": 0.4,
+   "cap": 2.0,
+   "vol_lookback_days": 30,
+   "rebalance_rule": "recompute at each daily close; resize next open only if |new-cur|/cur > 0.20 or on base signal change",
+   "desc": "vol-targeting overlay on the TRAIN-best base rule"
+  }
+ ],
+ "n_trials_for_multiple_testing": 11,
+ "selection": {
+  "period": "TRAIN Binance BTCUSDT perp; data 2019-09-08 (indicator warm-up) ; trading window 2020-04-01 -> 2022-12-31 (common window so all variants have warmed-up indicators)",
+  "metric": "CAGR / MaxDD (close-marked equity), 1x, after fees+slippage+funding",
+  "eligibility": "TRAIN trades >= 30",
+  "procedure": "best eligible of V01-V10 = base; V11 = vol-target(base); final = whichever of (base, V11) has higher TRAIN metric (V11 must also have >=30 trades).",
+  "fallback_if_none_eligible": "best metric regardless of trade count, flagged LOW-N"
+ },
+ "execution": "signal on bar close, fill at next bar open; stops intrabar at stop price (or open if gapped through); trades held in fixed coin quantity sized at entry = lev*equity/price",
+ "costs": {
+  "base": "taker 0.05% + slippage 0.02% per side",
+  "holdout_sensitivity": "taker 0.05% + slippage 0.10% per side",
+  "funding": "Binance 8h funding on perp periods (long pays positive rate, short receives); 0 on Bitstamp spot holdout"
+ },
+ "periods": {
+  "TRAIN": "Binance perp 2020-04-01..2022-12-31 (warm-up from 2019-09-08)",
+  "HOLDOUT": "Bitstamp BTC/USD spot 2014-01-01..2019-08-31 (warm-up data 2013-06-01..2013-12-31, never traded); run ALL variants exactly once after selection frozen",
+  "CONTAMINATED": "Binance perp 2023-01-01..asof (already seen in earlier ad-hoc EMA test) - reported, labelled '이미 본 구간'"
+ },
+ "gate_on_holdout_for_selected": {
+  "trades": ">=50 (>=30 if the rule is low-frequency, stated explicitly)",
+  "expectancy": "> 0 after costs (mean net trade return)",
+  "profit_factor": ">= 1.3",
+  "max_dd_1x": "<= 25%",
+  "random_entry_percentile": ">= 95th percentile of total log return vs 1000 random controls (shuffled trade lengths, directions and flat gaps; same count, holding distribution, direction mix, exposure; same costs), seed 42"
+ },
+ "multiple_testing": [
+  "Deflated Sharpe Ratio (Bailey & Lopez de Prado) with N=11",
+  "White Reality Check (stationary bootstrap, mean block 10 days, 2000 reps) of max daily-mean over 11 variants vs 0",
+  "Bonferroni alpha=0.05/11 on per-variant random-control p-values"
+ ],
+ "leverage": "1/2/3/5x isolated, all equity as margin, maintenance 0.4%; liquidation if bar low/high crosses liq price -> equity 0; ruin probability by bootstrap of trades (2000 reps) using each trade's net return and max adverse excursion",
+ "benchmark": "buy & hold BTC spot-like (one entry, no funding) per period"
+}

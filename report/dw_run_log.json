@@ -1,0 +1,30 @@
+{
+ "runs": [
+  {
+   "utc": "2026-12-02T15:39:06.886044+00:00",
+   "what": "btc_walkforward",
+   "protocol_hash": "4c42834f9d2c7dec",
+   "rerun": false,
+   "label": "재검증(이미 본 데이터 재사용)",
+   "note": "",
+   "completed": "2026-12-02T15:39:10.507610+00:00"
+  },
+  {
+   "utc": "2026-12-02T15:40:01.189605+00:00",
+   "what": "alts_reference",
+   "protocol_hash": "4c42834f9d2c7dec",
+   "frozen_params": {
+    "A": {
+     "max_stop": 0.25,
+     "half_tp1": false
+    },
+    "B": {
+     "max_stop": 0.15,
+     "half_tp1": false
+    }
+   },
+   "rerun": false,
+   "completed": "2026-12-02T15:40:01.684997+00:00"
+  }
+ ]
+}

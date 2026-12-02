@@ -1,0 +1,1446 @@
+{
+ "engine": "v3 multi-degree nested",
+ "asof_utc": "2026-12-02 12:00:00+00:00",
+ "price": 60008.0,
+ "direction": "short",
+ "setup": "V3",
+ "status": "triggered",
+ "entry": 60008.0,
+ "stop": 61479.0,
+ "tp1": 57751.55,
+ "tp2": 52939.97,
+ "invalidation": 61479.0,
+ "setup_detail": {
+  "direction": "short",
+  "entry_type": "T2",
+  "votes": {
+   "1w": 1,
+   "1d": 1,
+   "4h": 1,
+   "1h": 1
+  },
+  "agree_rule": "any3+1d",
+  "agrees": true,
+  "status": "triggered",
+  "entry": 60008.0,
+  "stop": 61479.0,
+  "tp1": 57751.55,
+  "tp2": 52939.97,
+  "tp_source": "hd",
+  "invalidation": 61479.0,
+  "from_1h_pattern": "impulse-partial"
+ },
+ "scenarios": [
+  {
+   "score": 3.18,
+   "nest": {
+    "1w-1d": -2.0,
+    "1d-4h": 9.0,
+    "4h-1h": 5.0
+   },
+   "degrees": {
+    "1w": {
+     "pattern": "terminal-contracting",
+     "family": "terminal",
+     "complete": true,
+     "score": 102.5,
+     "next_dir": "down",
+     "invalidation": 126208.5
+    },
+    "1d": {
+     "pattern": "triangle-contracting",
+     "family": "triangle-c",
+     "complete": true,
+     "score": 103.0,
+     "next_dir": "down",
+     "invalidation": 87385.1
+    },
+    "4h": {
+     "pattern": "triangle-contracting-partial",
+     "family": "triangle-c",
+     "complete": false,
+     "score": 93.0,
+     "next_dir": "down",
+     "invalidation": 57256.5
+    },
+    "1h": {
+     "pattern": "impulse-partial",
+     "family": "impulse",
+     "complete": false,
+     "score": 96.7,
+     "next_dir": "down",
+     "invalidation": 61479.0
+    }
+   },
+   "votes_up": {
+    "1w": 0,
+    "1d": 0,
+    "4h": 0,
+    "1h": 0
+   },
+   "votes_down": {
+    "1w": 1,
+    "1d": 1,
+    "4h": 1,
+    "1h": 1
+   }
+  },
+  {
+   "score": 3.18,
+   "nest": {
+    "1w-1d": -2.0,
+    "1d-4h": 9.0,
+    "4h-1h": 5.0
+   },
+   "degrees": {
+    "1w": {
+     "pattern": "terminal-contracting",
+     "family": "terminal",
+     "complete": true,
+     "score": 102.5,
+     "next_dir": "down",
+     "invalidation": 126208.5
+    },
+    "1d": {
+     "pattern": "triangle-contracting",
+     "family": "triangle-c",
+     "complete": true,
+     "score": 103.0,
+     "next_dir": "down",
+     "invalidation": 87385.1
+    },
+    "4h": {
+     "pattern": "triangle-contracting-partial",
+     "family": "triangle-c",
+     "complete": false,
+     "score": 93.0,
+     "next_dir": "down",
+     "invalidation": 57256.5
+    },
+    "1h": {
+     "pattern": "impulse-partial",
+     "family": "impulse",
+     "complete": false,
+     "score": 96.7,
+     "next_dir": "down",
+     "invalidation": 61479.0
+    }
+   },
+   "votes_up": {
+    "1w": 0,
+    "1d": 0,
+    "4h": 0,
+    "1h": 0
+   },
+   "votes_down": {
+    "1w": 1,
+    "1d": 1,
+    "4h": 1,
+    "1h": 1
+   }
+  },
+  {
+   "score": 0.67,
+   "nest": {
+    "1w-1d": -2.0,
+    "1d-4h": 7.0,
+    "4h-1h": 5.0
+   },
+   "degrees": {
+    "1w": {
+     "pattern": "terminal-contracting",
+     "family": "terminal",
+     "complete": true,
+     "score": 102.5,
+     "next_dir": "down",
+     "invalidation": 126208.5
+    },
+    "1d": {
+     "pattern": "terminal-contracting",
+     "family": "terminal",
+     "complete": true,
+     "score": 102.5,
+     "next_dir": "down",
+     "invalidation": 87385.1
+    },
+    "4h": {
+     "pattern": "triangle-contracting-partial",
+     "family": "triangle-c",
+     "complete": false,
+     "score": 93.0,
+     "next_dir": "down",
+     "invalidation": 57256.5
+    },
+    "1h": {
+     "pattern": "impulse-partial",
+     "family": "impulse",
+     "complete": false,
+     "score": 96.7,
+     "next_dir": "down",
+     "invalidation": 61479.0
+    }
+   },
+   "votes_up": {
+    "1w": 0,
+    "1d": 0,
+    "4h": 0,
+    "1h": 0
+   },
+   "votes_down": {
+    "1w": 1,
+    "1d": 1,
+    "4h": 1,
+    "1h": 1
+   }
+  },
+  {
+   "score": 0.67,
+   "nest": {
+    "1w-1d": -2.0,
+    "1d-4h": 7.0,
+    "4h-1h": 5.0
+   },
+   "degrees": {
+    "1w": {
+     "pattern": "terminal-contracting",
+     "family": "terminal",
+     "complete": true,
+     "score": 102.5,
+     "next_dir": "down",
+     "invalidation": 126208.5
+    },
+    "1d": {
+     "pattern": "terminal-contracting",
+     "family": "terminal",
+     "complete": true,
+     "score": 102.5,
+     "next_dir": "down",
+     "invalidation": 87385.1
+    },
+    "4h": {
+     "pattern": "triangle-contracting-partial",
+     "family": "triangle-c",
+     "complete": false,
+     "score": 93.0,
+     "next_dir": "down",
+     "invalidation": 57256.5
+    },
+    "1h": {
+     "pattern": "impulse-partial",
+     "family": "impulse",
+     "complete": false,
+     "score": 96.7,
+     "next_dir": "down",
+     "invalidation": 61479.0
+    }
+   },
+   "votes_up": {
+    "1w": 0,
+    "1d": 0,
+    "4h": 0,
+    "1h": 0
+   },
+   "votes_down": {
+    "1w": 1,
+    "1d": 1,
+    "4h": 1,
+    "1h": 1
+   }
+  },
+  {
+   "score": -1.33,
+   "nest": {
+    "1w-1d": -2.0,
+    "1d-4h": 7.0,
+    "4h-1h": 5.0
+   },
+   "degrees": {
+    "1w": {
+     "pattern": "terminal-contracting",
+     "family": "terminal",
+     "complete": true,
+     "score": 102.5,
+     "next_dir": "down",
+     "invalidation": 126208.5
+    },
+    "1d": {
+     "pattern": "triangle-contracting",
+     "family": "triangle-c",
+     "complete": true,
+     "score": 100.5,
+     "next_dir": "down",
+     "invalidation": 87385.1
+    },
+    "4h": {
+     "pattern": "triangle-contracting-partial",
+     "family": "triangle-c",
+     "complete": false,
+     "score": 93.0,
+     "next_dir": "down",
+     "invalidation": 57256.5
+    },
+    "1h": {
+     "pattern": "impulse-partial",
+     "family": "impulse",
+     "complete": false,
+     "score": 96.7,
+     "next_dir": "down",
+     "invalidation": 61479.0
+    }
+   },
+   "votes_up": {
+    "1w": 0,
+    "1d": 0,
+    "4h": 0,
+    "1h": 0
+   },
+   "votes_down": {
+    "1w": 1,
+    "1d": 1,
+    "4h": 1,
+    "1h": 1
+   }
+  }
+ ],
+ "per_degree_counts": {
+  "1w": [
+   {
+    "pattern": "terminal-contracting",
+    "family": "terminal",
+    "level": 2,
+    "complete": true,
+    "score": 102.5,
+    "direction": "up",
+    "next_dir": "down",
+    "invalidation": 126208.5,
+    "targets": [
+     {
+      "name": "50% retr",
+      "price": 529.32
+     },
+     {
+      "name": "terminal start",
+      "price": 2.22
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 9,
+      "time": "2011-10-17 00:00:00+00:00",
+      "price": 2.22
+     },
+     {
+      "label": "1",
+      "bar": 330,
+      "time": "2017-12-11 00:00:00+00:00",
+      "price": 19666.0
+     },
+     {
+      "label": "2",
+      "bar": 382,
+      "time": "2018-12-10 00:00:00+00:00",
+      "price": 3122.28
+     },
+     {
+      "label": "3",
+      "bar": 534,
+      "time": "2021-11-08 00:00:00+00:00",
+      "price": 69198.7
+     },
+     {
+      "label": "4",
+      "bar": 588,
+      "time": "2022-11-21 00:00:00+00:00",
+      "price": 15443.2
+     },
+     {
+      "label": "5",
+      "bar": 738,
+      "time": "2025-10-06 00:00:00+00:00",
+      "price": 126208.5
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "terminal-contracting",
+    "family": "terminal",
+    "level": 2,
+    "complete": true,
+    "score": 102.5,
+    "direction": "up",
+    "next_dir": "down",
+    "invalidation": 126208.5,
+    "targets": [
+     {
+      "name": "50% retr",
+      "price": 579.41
+     },
+     {
+      "name": "terminal start",
+      "price": 2.66
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 15,
+      "time": "2011-11-28 00:00:00+00:00",
+      "price": 2.66
+     },
+     {
+      "label": "1",
+      "bar": 330,
+      "time": "2017-12-11 00:00:00+00:00",
+      "price": 19666.0
+     },
+     {
+      "label": "2",
+      "bar": 382,
+      "time": "2018-12-10 00:00:00+00:00",
+      "price": 3122.28
+     },
+     {
+      "label": "3",
+      "bar": 534,
+      "time": "2021-11-08 00:00:00+00:00",
+      "price": 69198.7
+     },
+     {
+      "label": "4",
+      "bar": 588,
+      "time": "2022-11-21 00:00:00+00:00",
+      "price": 15443.2
+     },
+     {
+      "label": "5",
+      "bar": 738,
+      "time": "2025-10-06 00:00:00+00:00",
+      "price": 126208.5
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "impulse-partial",
+    "family": "impulse",
+    "level": 0,
+    "complete": false,
+    "score": 98.5,
+    "direction": "down",
+    "next_dir": "down",
+    "invalidation": 125877.3,
+    "targets": [
+     {
+      "name": "w3=1.0 w1",
+      "price": 62706.52
+     },
+     {
+      "name": "w3=1.618 w1",
+      "price": 47605.84
+     },
+     {
+      "name": "w3=2.618 w1",
+      "price": 30482.31
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 737,
+      "time": "2025-09-29 00:00:00+00:00",
+      "price": 125877.3
+     },
+     {
+      "label": "1",
+      "bar": 744,
+      "time": "2025-11-17 00:00:00+00:00",
+      "price": 80600.0
+     },
+     {
+      "label": "2",
+      "bar": 752,
+      "time": "2026-01-12 00:00:00+00:00",
+      "price": 97932.1
+     },
+     {
+      "label": "3?",
+      "bar": 796,
+      "time": "2026-11-16 00:00:00+00:00",
+      "price": 55126.7
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "zigzag-partial",
+    "family": "zigzag",
+    "level": 0,
+    "complete": false,
+    "score": 98.5,
+    "direction": "down",
+    "next_dir": "down",
+    "invalidation": 97932.1,
+    "targets": [
+     {
+      "name": "c=0.618a",
+      "price": 74348.57
+     },
+     {
+      "name": "c=a",
+      "price": 62706.52
+     },
+     {
+      "name": "c=1.618a",
+      "price": 47605.84
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 737,
+      "time": "2025-09-29 00:00:00+00:00",
+      "price": 125877.3
+     },
+     {
+      "label": "A",
+      "bar": 744,
+      "time": "2025-11-17 00:00:00+00:00",
+      "price": 80600.0
+     },
+     {
+      "label": "B",
+      "bar": 752,
+      "time": "2026-01-12 00:00:00+00:00",
+      "price": 97932.1
+     },
+     {
+      "label": "C?",
+      "bar": 796,
+      "time": "2026-11-16 00:00:00+00:00",
+      "price": 55126.7
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "triangle-contracting-partial",
+    "family": "triangle-c",
+    "level": 1,
+    "complete": false,
+    "score": 97.5,
+    "direction": "down",
+    "next_dir": "down",
+    "invalidation": 15443.2,
+    "targets": [
+     {
+      "name": "e=0.618c",
+      "price": 49951.41
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 330,
+      "time": "2017-12-11 00:00:00+00:00",
+      "price": 19666.0
+     },
+     {
+      "label": "A",
+      "bar": 382,
+      "time": "2018-12-10 00:00:00+00:00",
+      "price": 3122.28
+     },
+     {
+      "label": "B",
+      "bar": 534,
+      "time": "2021-11-08 00:00:00+00:00",
+      "price": 69198.7
+     },
+     {
+      "label": "C",
+      "bar": 588,
+      "time": "2022-11-21 00:00:00+00:00",
+      "price": 15443.2
+     },
+     {
+      "label": "D",
+      "bar": 738,
+      "time": "2025-10-06 00:00:00+00:00",
+      "price": 126208.5
+     },
+     {
+      "label": "E?",
+      "bar": 796,
+      "time": "2026-11-16 00:00:00+00:00",
+      "price": 55126.7
+     }
+    ],
+    "notes": []
+   }
+  ],
+  "1d": [
+   {
+    "pattern": "triangle-contracting",
+    "family": "triangle-c",
+    "level": 2,
+    "complete": true,
+    "score": 103.01,
+    "direction": "up",
+    "next_dir": "down",
+    "invalidation": 87385.1,
+    "targets": [
+     {
+      "name": "0.618 widest",
+      "price": 52939.97
+     },
+     {
+      "name": "1.0 widest",
+      "price": 38837.12
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 4736,
+      "time": "2024-08-05 00:00:00+00:00",
+      "price": 48888.0
+     },
+     {
+      "label": "A",
+      "bar": 4904,
+      "time": "2025-01-20 00:00:00+00:00",
+      "price": 110000.0
+     },
+     {
+      "label": "B",
+      "bar": 4981,
+      "time": "2025-04-07 00:00:00+00:00",
+      "price": 74457.0
+     },
+     {
+      "label": "C",
+      "bar": 5163,
+      "time": "2025-10-06 00:00:00+00:00",
+      "price": 126208.5
+     },
+     {
+      "label": "D",
+      "bar": 5431,
+      "time": "2026-07-01 00:00:00+00:00",
+      "price": 57758.6
+     },
+     {
+      "label": "E",
+      "bar": 5513,
+      "time": "2026-09-21 00:00:00+00:00",
+      "price": 87385.1
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "terminal-contracting",
+    "family": "terminal",
+    "level": 2,
+    "complete": true,
+    "score": 102.5,
+    "direction": "up",
+    "next_dir": "down",
+    "invalidation": 87385.1,
+    "targets": [
+     {
+      "name": "50% retr",
+      "price": 46346.66
+     },
+     {
+      "name": "terminal start",
+      "price": 24581.0
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 4382,
+      "time": "2023-08-17 00:00:00+00:00",
+      "price": 24581.0
+     },
+     {
+      "label": "1",
+      "bar": 4592,
+      "time": "2024-03-14 00:00:00+00:00",
+      "price": 73881.4
+     },
+     {
+      "label": "2",
+      "bar": 4736,
+      "time": "2024-08-05 00:00:00+00:00",
+      "price": 48888.0
+     },
+     {
+      "label": "3",
+      "bar": 5163,
+      "time": "2025-10-06 00:00:00+00:00",
+      "price": 126208.5
+     },
+     {
+      "label": "4",
+      "bar": 5431,
+      "time": "2026-07-01 00:00:00+00:00",
+      "price": 57758.6
+     },
+     {
+      "label": "5",
+      "bar": 5513,
+      "time": "2026-09-21 00:00:00+00:00",
+      "price": 87385.1
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "triangle-contracting",
+    "family": "triangle-c",
+    "level": 2,
+    "complete": true,
+    "score": 100.5,
+    "direction": "up",
+    "next_dir": "down",
+    "invalidation": 87385.1,
+    "targets": [
+     {
+      "name": "0.618 widest",
+      "price": 44266.3
+     },
+     {
+      "name": "1.0 widest",
+      "price": 29073.8
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 4382,
+      "time": "2023-08-17 00:00:00+00:00",
+      "price": 24581.0
+     },
+     {
+      "label": "A",
+      "bar": 4592,
+      "time": "2024-03-14 00:00:00+00:00",
+      "price": 73881.4
+     },
+     {
+      "label": "B",
+      "bar": 4736,
+      "time": "2024-08-05 00:00:00+00:00",
+      "price": 48888.0
+     },
+     {
+      "label": "C",
+      "bar": 5163,
+      "time": "2025-10-06 00:00:00+00:00",
+      "price": 126208.5
+     },
+     {
+      "label": "D",
+      "bar": 5431,
+      "time": "2026-07-01 00:00:00+00:00",
+      "price": 57758.6
+     },
+     {
+      "label": "E",
+      "bar": 5513,
+      "time": "2026-09-21 00:00:00+00:00",
+      "price": 87385.1
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "flat-irregularfailure",
+    "family": "flat",
+    "level": 2,
+    "complete": true,
+    "score": 98.0,
+    "direction": "up",
+    "next_dir": "down",
+    "invalidation": 87385.1,
+    "targets": [
+     {
+      "name": "61.8% retr",
+      "price": 79152.88
+     },
+     {
+      "name": "pattern start",
+      "price": 74457.0
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 4981,
+      "time": "2025-04-07 00:00:00+00:00",
+      "price": 74457.0
+     },
+     {
+      "label": "A",
+      "bar": 5163,
+      "time": "2025-10-06 00:00:00+00:00",
+      "price": 126208.5
+     },
+     {
+      "label": "B",
+      "bar": 5431,
+      "time": "2026-07-01 00:00:00+00:00",
+      "price": 57758.6
+     },
+     {
+      "label": "C",
+      "bar": 5513,
+      "time": "2026-09-21 00:00:00+00:00",
+      "price": 87385.1
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "flat-partial",
+    "family": "flat",
+    "level": 0,
+    "complete": false,
+    "score": 95.5,
+    "direction": "up",
+    "next_dir": "up",
+    "invalidation": 57256.5,
+    "targets": [
+     {
+      "name": "c=0.618a",
+      "price": 63135.52
+     },
+     {
+      "name": "c=a",
+      "price": 67067.55
+     },
+     {
+      "name": "c=1.618a",
+      "price": 73953.95
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 5574,
+      "time": "2026-11-21 00:00:00+00:00",
+      "price": 55126.7
+     },
+     {
+      "label": "A",
+      "bar": 5576,
+      "time": "2026-11-23 00:00:00+00:00",
+      "price": 64572.8
+     },
+     {
+      "label": "B",
+      "bar": 5578,
+      "time": "2026-11-25 00:00:00+00:00",
+      "price": 57256.5
+     },
+     {
+      "label": "C?",
+      "bar": 5580,
+      "time": "2026-11-27 00:00:00+00:00",
+      "price": 62206.9
+     }
+    ],
+    "notes": []
+   }
+  ],
+  "4h": [
+   {
+    "pattern": "flat-partial",
+    "family": "flat",
+    "level": 0,
+    "complete": false,
+    "score": 98.5,
+    "direction": "up",
+    "next_dir": "up",
+    "invalidation": 57831.0,
+    "targets": [
+     {
+      "name": "c=0.618a",
+      "price": 60871.95
+     },
+     {
+      "name": "c=a",
+      "price": 62831.07
+     },
+     {
+      "name": "c=1.618a",
+      "price": 66134.94
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 15809,
+      "time": "2026-11-25 12:00:00+00:00",
+      "price": 57256.5
+     },
+     {
+      "label": "A",
+      "bar": 15820,
+      "time": "2026-11-27 08:00:00+00:00",
+      "price": 62206.9
+     },
+     {
+      "label": "B",
+      "bar": 15841,
+      "time": "2026-11-30 20:00:00+00:00",
+      "price": 57831.0
+     },
+     {
+      "label": "C?",
+      "bar": 15844,
+      "time": "2026-12-01 08:00:00+00:00",
+      "price": 61479.0
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "triangle-contracting",
+    "family": "triangle-c",
+    "level": 0,
+    "complete": true,
+    "score": 94.78,
+    "direction": "down",
+    "next_dir": "up",
+    "invalidation": 57831.0,
+    "targets": [
+     {
+      "name": "0.618 widest",
+      "price": 64692.79
+     },
+     {
+      "name": "1.0 widest",
+      "price": 69335.47
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 15748,
+      "time": "2026-11-15 08:00:00+00:00",
+      "price": 66093.2
+     },
+     {
+      "label": "A",
+      "bar": 15783,
+      "time": "2026-11-21 04:00:00+00:00",
+      "price": 55126.7
+     },
+     {
+      "label": "B",
+      "bar": 15797,
+      "time": "2026-11-23 12:00:00+00:00",
+      "price": 64572.8
+     },
+     {
+      "label": "C",
+      "bar": 15809,
+      "time": "2026-11-25 12:00:00+00:00",
+      "price": 57256.5
+     },
+     {
+      "label": "D",
+      "bar": 15820,
+      "time": "2026-11-27 08:00:00+00:00",
+      "price": 62206.9
+     },
+     {
+      "label": "E",
+      "bar": 15841,
+      "time": "2026-11-30 20:00:00+00:00",
+      "price": 57831.0
+     }
+    ],
+    "notes": [
+     "T(b)<T(a) with b>61.8% (AMB-7 penalty)"
+    ]
+   },
+   {
+    "pattern": "triangle-contracting",
+    "family": "triangle-c",
+    "level": 0,
+    "complete": true,
+    "score": 94.5,
+    "direction": "down",
+    "next_dir": "up",
+    "invalidation": 57831.0,
+    "targets": [
+     {
+      "name": "0.618 widest",
+      "price": 62292.48
+     },
+     {
+      "name": "1.0 widest",
+      "price": 65220.71
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 15797,
+      "time": "2026-11-23 12:00:00+00:00",
+      "price": 64572.8
+     },
+     {
+      "label": "A",
+      "bar": 15809,
+      "time": "2026-11-25 12:00:00+00:00",
+      "price": 57256.5
+     },
+     {
+      "label": "B",
+      "bar": 15820,
+      "time": "2026-11-27 08:00:00+00:00",
+      "price": 62206.9
+     },
+     {
+      "label": "C",
+      "bar": 15832,
+      "time": "2026-11-29 08:00:00+00:00",
+      "price": 58200.1
+     },
+     {
+      "label": "D",
+      "bar": 15834,
+      "time": "2026-11-29 16:00:00+00:00",
+      "price": 60985.0
+     },
+     {
+      "label": "E",
+      "bar": 15841,
+      "time": "2026-11-30 20:00:00+00:00",
+      "price": 57831.0
+     }
+    ],
+    "notes": [
+     "T(b)<T(a) with b>61.8% (AMB-7 penalty)"
+    ]
+   },
+   {
+    "pattern": "triangle-contracting-partial",
+    "family": "triangle-c",
+    "level": 1,
+    "complete": false,
+    "score": 93.0,
+    "direction": "down",
+    "next_dir": "down",
+    "invalidation": 57256.5,
+    "targets": [
+     {
+      "name": "e=0.618c",
+      "price": 57751.55
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 15683,
+      "time": "2026-11-04 12:00:00+00:00",
+      "price": 81188.0
+     },
+     {
+      "label": "A",
+      "bar": 15783,
+      "time": "2026-11-21 04:00:00+00:00",
+      "price": 55126.7
+     },
+     {
+      "label": "B",
+      "bar": 15797,
+      "time": "2026-11-23 12:00:00+00:00",
+      "price": 64572.8
+     },
+     {
+      "label": "C",
+      "bar": 15809,
+      "time": "2026-11-25 12:00:00+00:00",
+      "price": 57256.5
+     },
+     {
+      "label": "D",
+      "bar": 15820,
+      "time": "2026-11-27 08:00:00+00:00",
+      "price": 62206.9
+     },
+     {
+      "label": "E?",
+      "bar": 15841,
+      "time": "2026-11-30 20:00:00+00:00",
+      "price": 57831.0
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "triangle-contracting-partial",
+    "family": "triangle-c",
+    "level": 0,
+    "complete": false,
+    "score": 90.0,
+    "direction": "up",
+    "next_dir": "up",
+    "invalidation": 62206.9,
+    "targets": [
+     {
+      "name": "e=0.618c",
+      "price": 60871.95
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 15783,
+      "time": "2026-11-21 04:00:00+00:00",
+      "price": 55126.7
+     },
+     {
+      "label": "A",
+      "bar": 15797,
+      "time": "2026-11-23 12:00:00+00:00",
+      "price": 64572.8
+     },
+     {
+      "label": "B",
+      "bar": 15809,
+      "time": "2026-11-25 12:00:00+00:00",
+      "price": 57256.5
+     },
+     {
+      "label": "C",
+      "bar": 15820,
+      "time": "2026-11-27 08:00:00+00:00",
+      "price": 62206.9
+     },
+     {
+      "label": "D",
+      "bar": 15841,
+      "time": "2026-11-30 20:00:00+00:00",
+      "price": 57831.0
+     },
+     {
+      "label": "E?",
+      "bar": 15844,
+      "time": "2026-12-01 08:00:00+00:00",
+      "price": 61479.0
+     }
+    ],
+    "notes": [
+     "T(b)<T(a) with b>61.8% (AMB-7 penalty)"
+    ]
+   }
+  ],
+  "1h": [
+   {
+    "pattern": "flat-cfailure",
+    "family": "flat",
+    "level": 1,
+    "complete": true,
+    "score": 100.0,
+    "direction": "up",
+    "next_dir": "down",
+    "invalidation": 61479.0,
+    "targets": [
+     {
+      "name": "61.8% retr",
+      "price": 58834.13
+     },
+     {
+      "name": "pattern start",
+      "price": 57256.5
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 63237,
+      "time": "2026-11-25 14:00:00+00:00",
+      "price": 57256.5
+     },
+     {
+      "label": "A",
+      "bar": 63279,
+      "time": "2026-11-27 08:00:00+00:00",
+      "price": 62206.9
+     },
+     {
+      "label": "B",
+      "bar": 63363,
+      "time": "2026-11-30 20:00:00+00:00",
+      "price": 57831.0
+     },
+     {
+      "label": "C",
+      "bar": 63378,
+      "time": "2026-12-01 11:00:00+00:00",
+      "price": 61479.0
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "triangle-contracting",
+    "family": "triangle-c",
+    "level": 2,
+    "complete": true,
+    "score": 97.5,
+    "direction": "down",
+    "next_dir": "up",
+    "invalidation": 58200.1,
+    "targets": [
+     {
+      "name": "0.618 widest",
+      "price": 73931.24
+     },
+     {
+      "name": "1.0 widest",
+      "price": 85714.36
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 62734,
+      "time": "2026-11-04 15:00:00+00:00",
+      "price": 81188.0
+     },
+     {
+      "label": "A",
+      "bar": 63133,
+      "time": "2026-11-21 06:00:00+00:00",
+      "price": 55126.7
+     },
+     {
+      "label": "B",
+      "bar": 63189,
+      "time": "2026-11-23 14:00:00+00:00",
+      "price": 64572.8
+     },
+     {
+      "label": "C",
+      "bar": 63237,
+      "time": "2026-11-25 14:00:00+00:00",
+      "price": 57256.5
+     },
+     {
+      "label": "D",
+      "bar": 63279,
+      "time": "2026-11-27 08:00:00+00:00",
+      "price": 62206.9
+     },
+     {
+      "label": "E",
+      "bar": 63329,
+      "time": "2026-11-29 10:00:00+00:00",
+      "price": 58200.1
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "triangle-contracting",
+    "family": "triangle-c",
+    "level": 2,
+    "complete": true,
+    "score": 97.5,
+    "direction": "down",
+    "next_dir": "up",
+    "invalidation": 58200.1,
+    "targets": [
+     {
+      "name": "0.618 widest",
+      "price": 70815.74
+     },
+     {
+      "name": "1.0 widest",
+      "price": 79946.15
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 62838,
+      "time": "2026-11-08 23:00:00+00:00",
+      "price": 75724.4
+     },
+     {
+      "label": "A",
+      "bar": 63133,
+      "time": "2026-11-21 06:00:00+00:00",
+      "price": 55126.7
+     },
+     {
+      "label": "B",
+      "bar": 63189,
+      "time": "2026-11-23 14:00:00+00:00",
+      "price": 64572.8
+     },
+     {
+      "label": "C",
+      "bar": 63237,
+      "time": "2026-11-25 14:00:00+00:00",
+      "price": 57256.5
+     },
+     {
+      "label": "D",
+      "bar": 63279,
+      "time": "2026-11-27 08:00:00+00:00",
+      "price": 62206.9
+     },
+     {
+      "label": "E",
+      "bar": 63329,
+      "time": "2026-11-29 10:00:00+00:00",
+      "price": 58200.1
+     }
+    ],
+    "notes": []
+   },
+   {
+    "pattern": "impulse-partial",
+    "family": "impulse",
+    "level": 0,
+    "complete": false,
+    "score": 96.68,
+    "direction": "down",
+    "next_dir": "down",
+    "invalidation": 61479.0,
+    "targets": [
+     {
+      "name": "w3=1.0 w1",
+      "price": 58753.13
+     },
+     {
+      "name": "w3=1.618 w1",
+      "price": 57562.14
+     },
+     {
+      "name": "w3=2.618 w1",
+      "price": 55685.91
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 63378,
+      "time": "2026-12-01 11:00:00+00:00",
+      "price": 61479.0
+     },
+     {
+      "label": "1",
+      "bar": 63394,
+      "time": "2026-12-02 03:00:00+00:00",
+      "price": 59475.1
+     },
+     {
+      "label": "2",
+      "bar": 63399,
+      "time": "2026-12-02 08:00:00+00:00",
+      "price": 60732.7
+     },
+     {
+      "label": "3?",
+      "bar": 63401,
+      "time": "2026-12-02 10:00:00+00:00",
+      "price": 59561.7
+     }
+    ],
+    "notes": [
+     "T(w2)<T(w1) (IMP-9)"
+    ]
+   },
+   {
+    "pattern": "triangle-contracting",
+    "family": "triangle-c",
+    "level": 1,
+    "complete": true,
+    "score": 96.0,
+    "direction": "up",
+    "next_dir": "down",
+    "invalidation": 61479.0,
+    "targets": [
+     {
+      "name": "0.618 widest",
+      "price": 55754.23
+     },
+     {
+      "name": "1.0 widest",
+      "price": 52485.48
+     }
+    ],
+    "points": [
+     {
+      "label": "0",
+      "bar": 63133,
+      "time": "2026-11-21 06:00:00+00:00",
+      "price": 55126.7
+     },
+     {
+      "label": "A",
+      "bar": 63189,
+      "time": "2026-11-23 14:00:00+00:00",
+      "price": 64572.8
+     },
+     {
+      "label": "B",
+      "bar": 63237,
+      "time": "2026-11-25 14:00:00+00:00",
+      "price": 57256.5
+     },
+     {
+      "label": "C",
+      "bar": 63279,
+      "time": "2026-11-27 08:00:00+00:00",
+      "price": 62206.9
+     },
+     {
+      "label": "D",
+      "bar": 63363,
+      "time": "2026-11-30 20:00:00+00:00",
+      "price": 57831.0
+     },
+     {
+      "label": "E",
+      "bar": 63378,
+      "time": "2026-12-01 11:00:00+00:00",
+      "price": 61479.0
+     }
+    ],
+    "notes": [
+     "T(b)<T(a) with b>61.8% (AMB-7 penalty)"
+    ]
+   }
+  ]
+ },
+ "warning": "Validation: BTC walk-forward (재검증)=FAIL. Research output only, not a trade instruction.",
+ "params": {
+  "engine": "v3",
+  "base": 2.0,
+  "N": 13,
+  "K": 5,
+  "rule": "any3+1d",
+  "max_stop": 0.12,
+  "trig": "T1T2",
+  "be": false,
+  "vp": false,
+  "selected_on": "TRAIN 2019-09-01..2022-12-31 BTCUSDT only",
+  "data_asof": "2026-12-02 12:00:00+00:00",
+  "protocol_hash": "57753dcb25aca586",
+  "frozen_utc": "2026-12-02T14:37:27.949505+00:00",
+  "hash": "02eea18bfea2c633"
+ }
+}

@@ -1,0 +1,164 @@
+{
+ "2017-12-17 12:00": {
+  "price": 19546.88,
+  "degrees": {
+   "1w": {
+    "pattern": "flat-partial",
+    "family": "flat",
+    "complete": false,
+    "score": 98.5,
+    "next_dir": "up",
+    "invalidation": 152.4
+   },
+   "1d": {
+    "pattern": "flat-irregularfailure",
+    "family": "flat",
+    "complete": true,
+    "score": 98.0,
+    "next_dir": "up",
+    "invalidation": 5555.55
+   },
+   "4h": {
+    "pattern": "flat-irregularfailure",
+    "family": "flat",
+    "complete": true,
+    "score": 98.0,
+    "next_dir": "up",
+    "invalidation": 15497.69
+   },
+   "1h": {
+    "pattern": "flat-partial",
+    "family": "flat",
+    "complete": false,
+    "score": 97.0,
+    "next_dir": "up",
+    "invalidation": 17111.0
+   }
+  },
+  "nest": [
+   12.0,
+   12.0,
+   9.0
+  ],
+  "votes_up": {
+   "1w": 1,
+   "1d": 1,
+   "4h": 1,
+   "1h": 1
+  },
+  "votes_down": {
+   "1w": 0,
+   "1d": 0,
+   "4h": 0,
+   "1h": 0
+  }
+ },
+ "2020-03-13 12:00": {
+  "price": 5401.0,
+  "degrees": {
+   "1w": {
+    "pattern": "triangle-contracting-partial",
+    "family": "triangle-c",
+    "complete": false,
+    "score": 99.9,
+    "next_dir": "up",
+    "invalidation": 13880.0
+   },
+   "1d": {
+    "pattern": "terminal-contracting",
+    "family": "terminal",
+    "complete": true,
+    "score": 102.5,
+    "next_dir": "down",
+    "invalidation": 9204.0
+   },
+   "4h": {
+    "pattern": "flat-partial",
+    "family": "flat",
+    "complete": false,
+    "score": 95.5,
+    "next_dir": "up",
+    "invalidation": 4520.62
+   },
+   "1h": {
+    "pattern": "flat-irregularfailure",
+    "family": "flat",
+    "complete": true,
+    "score": 95.0,
+    "next_dir": "up",
+    "invalidation": 4520.62
+   }
+  },
+  "nest": [
+   3.0,
+   4.0,
+   16.0
+  ],
+  "votes_up": {
+   "1w": 1,
+   "1d": 0,
+   "4h": 1,
+   "1h": 1
+  },
+  "votes_down": {
+   "1w": 0,
+   "1d": 1,
+   "4h": 0,
+   "1h": 0
+  }
+ },
+ "2021-11-10 16:00": {
+  "price": 68398.96,
+  "degrees": {
+   "1w": {
+    "pattern": "flat-irregularfailure",
+    "family": "flat",
+    "complete": true,
+    "score": 99.6,
+    "next_dir": "up",
+    "invalidation": 28688.0
+   },
+   "1d": {
+    "pattern": "flat-partial",
+    "family": "flat",
+    "complete": false,
+    "score": 97.0,
+    "next_dir": "up",
+    "invalidation": 28780.01
+   },
+   "4h": {
+    "pattern": "triangle-running",
+    "family": "triangle-c",
+    "complete": true,
+    "score": 102.0,
+    "next_dir": "up",
+    "invalidation": 60100.0
+   },
+   "1h": {
+    "pattern": "flat-partial",
+    "family": "flat",
+    "complete": false,
+    "score": 98.5,
+    "next_dir": "up",
+    "invalidation": 66300.0
+   }
+  },
+  "nest": [
+   10.0,
+   12.0,
+   9.0
+  ],
+  "votes_up": {
+   "1w": 1,
+   "1d": 1,
+   "4h": 1,
+   "1h": 1
+  },
+  "votes_down": {
+   "1w": 0,
+   "1d": 0,
+   "4h": 0,
+   "1h": 0
+  }
+ }
+}

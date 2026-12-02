@@ -1,0 +1,53 @@
+# 파동 지도 (information only, no orders): every 4 hours at minute 11 UTC, rebuild the static
+# site in docs/ and send ntfy messages only when something changed. Assumes this folder
+# (wave-signal/) is the repository root. Secret NTFY_TOPIC (without it: dry run, print only).
+# Variable SITE_URL (e.g. the GitHub Pages URL) for the PNG attachment link (optional).
+name: wave-map
+
+on:
+  schedule:
+    - cron: "11 */4 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wave-map
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-nanum
+          pip install -r requirements.txt
+          rm -rf ~/.cache/matplotlib
+
+      - name: Keep previous data.json
+        run: cp docs/data.json "$RUNNER_TEMP/prev.json" 2>/dev/null || echo "{}" > "$RUNNER_TEMP/prev.json"
+
+      - name: Build site
+        run: python -m mapsite.build --out docs
+
+      - name: Notify on change
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python -m mapsite.notify_diff --prev "$RUNNER_TEMP/prev.json" --new docs/data.json --send
+
+      - name: Commit docs
+        run: |
+          git config user.name "wave-map-bot"
+          git config user.email "wave-map-bot@users.noreply.github.com"
+          git add docs && git commit -m "wave-map: $(date -u +'%Y-%m-%d %H:%M') UTC" || true && git push
