@@ -94,36 +94,16 @@ def _passed(level, extreme, s) -> bool:
     return level is not None and s * (extreme - level) >= 0
 
 
-def fib_table(its: list[dict], candles: list[dict], price: float) -> dict | None:
-    """Fibonacci table for the #1 interpretation of one timeframe (see module doc)."""
-    if not its:
-        return None
-    top = its[0]
-    s = int(top["next_dir"])
-    e = -s  # +1: swing ends on a top
-    pts = [(int(p["t"]), float(p["price"])) for p in top["points"]]
-    if top["complete"]:
-        end = pts[-1]
-    else:
-        end = max(pts, key=lambda q: e * q[1])
-    piv = pivot_union(its)
-    if end not in piv:
-        piv = sorted(piv + [end])
-    start = swing_anchor(piv, end[0], end[1], e)
-    if start is None:
-        start = pts[0] if pts[0] != end else None
-    if start is None:
-        return None
-    lo, hi = start[1], end[1]
-    ext_since = _extreme_since(candles, end[0], price, s)
+def _swing_rows(lo, hi, s, e, candles, price, t_end, piv=None):
+    ext_since = _extreme_since(candles, t_end, price, s)
     rows = []
     for r in RETR:
         lin = hi - r * (hi - lo)
         lg = math.exp(math.log(hi) - r * (math.log(hi) - math.log(lo)))
         rows.append(dict(kind="retr", ratio=r, label=f"{r * 100:g}% 되돌림", lin=_r(lin), log=_r(lg),
                          lin_passed=_passed(lin, ext_since, s), log_passed=_passed(lg, ext_since, s)))
-    fw = first_wave(piv, end[0], end[1], e)
     wave = None
+    fw = first_wave(piv, t_end, hi, e) if piv is not None else None
     if fw:
         (t1, p1), (tb, pb) = fw
         wave = dict(t1=t1, p1=_r(p1), tb=tb, pb=_r(pb))
@@ -133,16 +113,57 @@ def fib_table(its: list[dict], candles: list[dict], price: float) -> dict | None
             lin = lin if lin > 0 else None
             lg = pb * (p1 / hi) ** k
             rows.append(dict(kind="ext", ratio=k, label=f"{k:g} 확장", lin=_r(lin), log=_r(lg),
-                             lin_passed=_passed(lin, ext_b, s),
-                             log_passed=_passed(lg, ext_b, s)))
-    swing_word = "상승" if e > 0 else "하락"
+                             lin_passed=_passed(lin, ext_b, s), log_passed=_passed(lg, ext_b, s)))
+    return rows, wave
+
+
+def fib_table(its: list[dict], candles: list[dict], price: float) -> dict | None:
+    """Fibonacci tables for the #1 interpretation of one timeframe (see module doc).
+    Main: the swing the #1 interpretation retraces = pattern start -> pattern extreme (highest
+    point for a 하락 view), e.g. daily terminal 24,920 -> 126,272. If the log 50% level of that
+    swing is unrealistic (>70% from price, e.g. weekly 751 -> 126,272) the start falls back to the
+    degree low found by swing_anchor (weekly 2022-11 15,479). Extensions of the leg after the extreme.
+    Secondary '직전 반등 되돌림': the last leg ending at the pattern's last point (complete patterns),
+    shown only when it differs from the main swing."""
+    if not its:
+        return None
+    top = its[0]
+    s = int(top["next_dir"])
+    e = -s  # +1: swing ends on a top
+    pts = [(int(p["t"]), float(p["price"])) for p in top["points"]]
+    ext = max(pts, key=lambda q: e * q[1])
+    piv = pivot_union(its)
+    for q in (ext, pts[-1]):
+        if q not in piv and not str(top["points"][pts.index(q)]["label"]).endswith("?"):
+            piv = sorted(piv + [q])
+    start = pts[0] if pts[0] != ext else None
+    how = "패턴 시작점"
+    if start is not None:
+        mid = math.sqrt(start[1] * ext[1])
+        if abs(mid / price - 1) > MAX_DIST:
+            start = None
+    if start is None:
+        start = swing_anchor(piv, ext[0], ext[1], e)
+        how = "이 관점 피벗 기준 같은 차수 저점" if e > 0 else "이 관점 피벗 기준 같은 차수 고점"
+    if start is None:
+        return None
+    lo, hi = start[1], ext[1]
+    rows, wave = _swing_rows(lo, hi, s, e, candles, price, ext[0], piv)
+    sw = "상승" if e > 0 else "하락"
+    secondary = None
+    if top["complete"] and pts[-1] != ext:
+        st2 = swing_anchor(piv, pts[-1][0], pts[-1][1], e)
+        if st2 is not None and st2 != start:
+            r2, _ = _swing_rows(st2[1], pts[-1][1], s, e, candles, price, pts[-1][0])
+            secondary = dict(start=dict(t=st2[0], price=_r(st2[1])), end=dict(t=pts[-1][0], price=_r(pts[-1][1])),
+                             rows=r2, basis=f"직전 반등 {st2[1]:,.0f} → {pts[-1][1]:,.0f} (1위 해석의 마지막 꼭짓점까지)의 되돌림.")
     return dict(
         interp_id=top["id"], next_dir=s, swing_dir=e,
-        start=dict(t=start[0], price=_r(lo)), end=dict(t=end[0], price=_r(hi)),
-        first_wave=wave, rows=rows,
-        basis=(f"1위 해석 기준 직전 {swing_word} 스윙 {lo:,.0f} → {hi:,.0f} (이 관점 피벗 기준)."
-               + (f" 확장 = 첫 {'하락' if e > 0 else '상승'}파 {hi:,.0f}→{wave['p1']:,.0f}을 반등 꼭짓점 {wave['pb']:,.0f}에서 투영."
-                  if wave else " 첫 파동+반등이 아직 없어 확장은 계산하지 않음.")),
+        start=dict(t=start[0], price=_r(lo)), end=dict(t=ext[0], price=_r(hi)),
+        first_wave=wave, rows=rows, secondary=secondary,
+        basis=(f"1위 해석이 되돌리는 {sw} 스윙 {lo:,.0f} → {hi:,.0f} (시작 = {how})."
+               + (f" 확장 = 꼭짓점 뒤 첫 {'하락' if e > 0 else '상승'}파 {hi:,.0f}→{wave['p1']:,.0f}을 반등 꼭짓점 {wave['pb']:,.0f}에서 투영."
+                  if wave else " 꼭짓점 뒤 첫 파동+반등이 아직 없어 확장은 계산하지 않음.")),
     )
 
 
@@ -180,28 +201,80 @@ def overall_dir(tfs: dict) -> int:
     return int(d["next_dir"]) if d else -1
 
 
+TF_ORDER = ["w", "d", "4h", "1h"]
+TF_WEIGHT = {"w": 3.0, "d": 2.0, "4h": 1.0, "1h": 0.5}
+NEAR_PCT = 0.015
+
+
+def interp_sig(it: dict) -> tuple:
+    """Identity of an interpretation's pivots across timeframes: family + rounded point prices
+    (a 4h and a 1h count with the same pivots open their bars at different hours)."""
+    return ("i", it.get("family"), tuple(round(float(p["price"]), 1) for p in it.get("points", [])))
+
+
+def tf_groups(tfs: dict) -> dict:
+    """tf -> canonical group key. Timeframes whose top-2 interpretations share identical pivots
+    are one independent view (union-find); the group's weight is its highest-degree member."""
+    parent = {tf: tf for tf in tfs}
+
+    def find(x):
+        while parent[x] != x:
+            x = parent[x]
+        return x
+    sigs: dict[tuple, str] = {}
+    for tf in sorted(tfs, key=TF_ORDER.index):
+        for it in (tfs[tf].get("interpretations") or [])[:2]:
+            sg = interp_sig(it)
+            if sg in sigs:
+                a, b = find(sigs[sg]), find(tf)
+                if a != b:
+                    parent[b] = a
+            else:
+                sigs[sg] = tf
+    return {tf: find(tf) for tf in tfs}
+
+
+def _fib_levels(fib, tf, price, s, prefix, out):
+    sg = ("f", fib["start"]["price"], fib["end"]["price"])
+    for r in fib["rows"]:
+        for sc, ko in (("log", "로그"), ("lin", "선형")):
+            p = r.get(sc)
+            if p is None or r.get(f"{sc}_passed") or s * (p - price) <= 0 or abs(p / price - 1) > MAX_DIST:
+                continue
+            out.append(dict(price=p, tf=tf, kind="fib", sig=sg + (sc, r["label"]),
+                            method=f"{prefix}{r['label']}({ko})"))
+
+
 def collect_levels(tfs: dict, price: float, s: int) -> list[dict]:
-    out = []
+    """Every level ahead of price, deduplicated: the same method on the same pivots from two
+    timeframes becomes ONE source listing both timeframes."""
+    raw = []
     for tf, v in tfs.items():
-        its = [it for it in (v.get("interpretations") or [])[:2] if int(it["next_dir"]) == s]
-        for it in its:
+        for it in [it for it in (v.get("interpretations") or [])[:2] if int(it["next_dir"]) == s]:
             for t in it.get("targets", []):
                 p = t["price"]
                 if t.get("unrealistic") or s * (p - price) <= 0:
                     continue
-                out.append(dict(price=p, tf=tf, kind="target", interp=it["rank"],
-                                text=f"{TF_KO[tf]} {it['rank']}위 {short_target(t['name'])}"))
+                raw.append(dict(price=p, tf=tf, kind="target", sig=interp_sig(it), method=short_target(t["name"])))
         fib = v.get("fib")
         if fib and int(fib["next_dir"]) == s:
-            for r in fib["rows"]:
-                for sc, ko in (("log", "로그"), ("lin", "선형")):
-                    p = r.get(sc)
-                    if p is None or r.get(f"{sc}_passed") or s * (p - price) <= 0:
-                        continue
-                    if abs(p / price - 1) > MAX_DIST:
-                        continue
-                    out.append(dict(price=p, tf=tf, kind="fib", interp=1,
-                                    text=f"{TF_KO[tf]} 피보 {r['label']}({ko})"))
+            _fib_levels(fib, tf, price, s, "피보 ", raw)
+            if fib.get("secondary"):
+                _fib_levels(fib["secondary"], tf, price, s, "직전 반등 ", raw)
+    merged: dict[tuple, dict] = {}
+    for lv in raw:
+        k = (lv["sig"], lv["method"], round(lv["price"], 1))
+        if k in merged:
+            if lv["tf"] not in merged[k]["tfs"]:
+                merged[k]["tfs"].append(lv["tf"])
+        else:
+            merged[k] = dict(lv, tfs=[lv["tf"]])
+    out = []
+    for lv in merged.values():
+        lv["tfs"].sort(key=TF_ORDER.index)
+        lv["tf"] = lv["tfs"][0]
+        lv["text"] = f"{'·'.join(TF_KO[t] for t in lv['tfs'])} {lv['method']}"
+        out.append(lv)
     return out
 
 
@@ -217,17 +290,27 @@ def cluster(levels: list[dict], pct: float = CLUSTER_PCT) -> list[list[dict]]:
     return out
 
 
-def rank_clusters(clusters, price: float) -> list[dict]:
+def rank_clusters(clusters, price: float, groups: dict | None = None) -> list[dict]:
+    """Rank: weighted independent timeframes (주봉 3, 일봉 2, 4시간 1, 1시간 0.5; timeframes with
+    identical pivots = one group weighted by its highest degree), then distinct methods, then distance."""
     zs = []
     for c in clusters:
         lo, hi = min(x["price"] for x in c), max(x["price"] for x in c)
         mid = (lo + hi) / 2
-        tfs = sorted({x["tf"] for x in c}, key=["w", "d", "4h", "1h"].index)
+        tfs = sorted({t for x in c for t in x.get("tfs", [x["tf"]])}, key=TF_ORDER.index)
+        g = groups or {}
+        grp: dict[str, float] = {}
+        for t in tfs:
+            key = g.get(t, t)
+            grp[key] = max(grp.get(key, 0.0), TF_WEIGHT[t])
+        methods = {x.get("method", x.get("text")) for x in c}
+        near = min(abs(lo / price - 1), abs(hi / price - 1))
         zs.append(dict(low=_r(lo), high=_r(hi), mid=_r(mid), dist_pct=round((mid / price - 1) * 100, 1),
-                       n_tf=len(tfs), n_src=len(c), tfs=tfs,
+                       near_pct=round(near * 100, 2), weight=round(sum(grp.values()), 1), n_tf=len(grp),
+                       n_methods=len(methods), n_src=len(c), tfs=tfs,
                        sources=[dict(text=x["text"], price=x["price"], tf=x["tf"], kind=x["kind"])
                                 for x in sorted(c, key=lambda x: x["price"])]))
-    zs.sort(key=lambda z: (-z["n_tf"], -z["n_src"], abs(z["dist_pct"])))
+    zs.sort(key=lambda z: (-z["weight"], -z["n_methods"], abs(z["dist_pct"])))
     return zs
 
 
@@ -265,13 +348,17 @@ def nearest_invalidation(tfs: dict, price: float, s: int) -> dict | None:
 
 def build_zones(tfs: dict, price: float, top_n: int = 3) -> dict:
     s = overall_dir(tfs)
-    zs = rank_clusters(cluster(collect_levels(tfs, price, s)), price)
-    return dict(direction=s, view="하락 해석" if s < 0 else "상승 해석", pct=CLUSTER_PCT * 100,
-                zones=zs[:top_n], more=zs[top_n:top_n + 7], n_clusters=len(zs), invalidation=nearest_invalidation(tfs, price, s),
-                note=ZONE_NOTE,
-                rule=(f"관점마다 1·2위 해석 중 {'하락' if s < 0 else '상승'} 방향 해석의 목표가(비현실적 목표 제외)와 1위 기준 피보나치 "
-                      f"레벨(아직 안 지난 것) 중 현재가 앞쪽만 모아, 서로 {CLUSTER_PCT * 100:g}% 안에 드는 것끼리 묶고 "
-                      "겹친 시간 관점 수 → 근거 수 → 가까운 순으로 정렬."))
+    zs = rank_clusters(cluster(collect_levels(tfs, price, s)), price, tf_groups(tfs))
+    near = sorted([z for z in zs if z["near_pct"] < NEAR_PCT * 100], key=lambda z: z["near_pct"])
+    far = [z for z in zs if z["near_pct"] >= NEAR_PCT * 100]
+    w = "하락" if s < 0 else "상승"
+    return dict(direction=s, view=f"{w} 해석", pct=CLUSTER_PCT * 100, near_pct=NEAR_PCT * 100,
+                zones=far[:top_n], more=far[top_n:top_n + 7], near=near[:4], near_label="현재가 근처 " + ("지지" if s < 0 else "저항"),
+                n_clusters=len(zs), invalidation=nearest_invalidation(tfs, price, s), note=ZONE_NOTE,
+                rule=(f"관점마다 1·2위 {w} 해석의 목표가(비현실적 목표 제외)와 1위 기준 피보나치 레벨(아직 안 지난 것) 중 현재가 앞쪽만 모아 "
+                      f"서로 {CLUSTER_PCT * 100:g}% 안에 드는 것끼리 묶음. 같은 꼭짓점을 쓰는 관점(예: 4시간·1시간)은 하나로 셈. "
+                      "순위 = 관점 가중치 합(주봉 3·일봉 2·4시간 1·1시간 0.5) → 서로 다른 계산법 수 → 가까운 순. "
+                      f"현재가에서 {NEAR_PCT * 100:g}% 안의 구간은 목표가 아니라 '현재가 근처'로 따로 표시."))
 
 
 def zone_lines(zones: dict | None, n: int = 3) -> list[str]:
@@ -283,6 +370,9 @@ def zone_lines(zones: dict | None, n: int = 3) -> list[str]:
         src = " · ".join(f"{x['text']} {x['price']:,.0f}" for x in z["sources"][:4])
         more = f" 외 {len(z['sources']) - 4}" if len(z["sources"]) > 4 else ""
         out.append(f"{i}) {rng} ({z['dist_pct']:+.1f}%) {src}{more}")
+    if zones.get("near"):
+        z = zones["near"][0]
+        out.append(f"{zones.get('near_label', '현재가 근처')}: {z['low']:,.0f}~{z['high']:,.0f} ({z['dist_pct']:+.1f}%)")
     if zones.get("invalidation"):
         out.append("무효화: " + zones["invalidation"]["text"])
     out.append(ZONE_NOTE)

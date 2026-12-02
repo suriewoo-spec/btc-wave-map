@@ -65,11 +65,55 @@ def test_fib_table_without_first_wave_and_up_view():
     up = it_([pt("0", 1, 100.0), pt("A", 2, 50.0), pt("B", 3, 80.0), pt("C", 4, 40.0)], next_dir=+1)
     f = L.fib_table([up], [], 45.0)
     assert f["first_wave"] is None and not [x for x in f["rows"] if x["kind"] == "ext"]
-    assert f["start"]["price"] == 80.0 and f["end"]["price"] == 40.0  # fall 80 -> 40, levels above
+    assert f["start"]["price"] == 100.0 and f["end"]["price"] == 40.0  # whole pattern 100 -> 40, levels above
     r = {x["ratio"]: x for x in f["rows"]}
-    assert r[0.5]["lin"] == 60.0 and r[0.5]["log"] == pytest.approx(math.sqrt(3200), abs=0.1)
+    assert r[0.5]["lin"] == 70.0 and r[0.5]["log"] == pytest.approx(math.sqrt(4000), abs=0.1)
     assert not r[0.236]["lin_passed"]
     assert L.fib_table([], [], 1.0) is None
+
+
+def test_fib_main_swing_is_whole_pattern_with_secondary_last_leg():
+    # daily-like terminal: 0=24,920 .. 3=126,272 (extreme) .. 4=57,735, 5=87,374 (end)
+    d = it_([pt("0", 1, 24920.0), pt("1", 2, 73794.0), pt("2", 3, 49577.0), pt("3", 4, 126272.0),
+             pt("4", 5, 57735.0), pt("5", 6, 87374.0)])
+    f = L.fib_table([d], [dict(t=6, h=87374.0, l=55081.0)], 59643.0)
+    assert (f["start"]["price"], f["end"]["price"]) == (24920.0, 126272.0)
+    r = {x["ratio"]: x for x in f["rows"] if x["kind"] == "retr"}
+    assert r[0.5]["log"] == pytest.approx(math.sqrt(24920 * 126272), abs=0.1) and r[0.5]["log_passed"]  # low 55,081 < 56,095
+    assert f["first_wave"] == dict(t1=5, p1=57735.0, tb=6, pb=87374.0)  # leg after the extreme
+    sec = f["secondary"]
+    assert (sec["start"]["price"], sec["end"]["price"]) == (57735.0, 87374.0)
+    assert all(x["log_passed"] for x in sec["rows"])
+    # weekly: log 50% of 751 -> 126,272 is unrealistic -> degree low 15,479 (tested above) and no secondary
+    assert L.fib_table([W1, W2, W3], CANDLES, 59643.0)["secondary"] is None
+
+
+def test_identical_pivots_across_timeframes_count_once():
+    a4 = it_([pt("0", 1, 57209.0), pt("C", 2, 61428.0)], targets=[tgt("61.8% retr", 55000.0)], inv=61428.0)
+    a1 = it_([pt("0", 7, 57209.0), pt("C", 9, 61428.0)], targets=[tgt("61.8% retr", 55000.0)], inv=61428.0)
+    dd = it_([pt("0", 1, 20000.0), pt("C", 2, 90000.0)], targets=[tgt("50% retr", 54500.0)], inv=90000.0)
+    tfs = {"4h": dict(interpretations=[a4]), "1h": dict(interpretations=[a1]), "d": dict(interpretations=[dd]),
+           "w": dict(interpretations=[])}
+    g = L.tf_groups(tfs)
+    assert g["4h"] == g["1h"] != g["d"]
+    lv = L.collect_levels(tfs, 60000.0, -1)
+    same = [x for x in lv if x["price"] == 55000.0]
+    assert len(same) == 1 and same[0]["tfs"] == ["4h", "1h"] and same[0]["text"].startswith("4시간·1시간 ")
+    z = L.build_zones(tfs, 60000.0)
+    top = z["zones"][0]
+    assert top["n_tf"] == 2 and top["weight"] == 3.0  # 일봉 2 + (4시간·1시간 group) 1, not 3.5
+    assert top["n_src"] == 2 and top["n_methods"] == 2
+
+
+def test_weighted_ranking_and_near_price_zones():
+    lv = [dict(price=p, tf=tf, kind="target", method=m, text=f"{tf} {m}") for p, tf, m in
+          [(59500.0, "w", "a"), (59600.0, "d", "b"),     # within 1.5% of 60,000 -> near, not a target
+           (50000.0, "4h", "c"), (50100.0, "1h", "d"), (50200.0, "4h", "e"),  # 1.5 weight, 3 methods
+           (40000.0, "w", "f")]]                         # weight 3 beats them
+    zs = L.rank_clusters(L.cluster(lv), 60000.0)
+    assert [z["low"] for z in zs] == [59500.0, 40000.0, 50000.0]
+    assert zs[2]["weight"] == 1.5 and zs[2]["n_methods"] == 3
+    assert zs[0]["near_pct"] < 1.5
 
 
 def test_cluster_span_and_ranking():
@@ -80,8 +124,8 @@ def test_cluster_span_and_ranking():
     for c in cs:
         assert c[-1]["price"] <= c[0]["price"] * 1.025
     zs = L.rank_clusters(cs, 120.0)
-    assert (zs[0]["low"], zs[0]["high"], zs[0]["n_tf"]) == (100.0, 102.0, 2)  # 2 timeframes beat 3 sources
-    assert zs[1]["n_src"] == 3 and zs[1]["tfs"] == ["d"]
+    assert (zs[0]["low"], zs[0]["high"], zs[0]["n_tf"], zs[0]["weight"]) == (100.0, 102.0, 2, 5.0)
+    assert zs[1]["n_src"] == 3 and zs[1]["tfs"] == ["d"] and zs[1]["n_methods"] == 3
     assert zs[0]["dist_pct"] == pytest.approx((101 / 120 - 1) * 100, abs=0.05)
 
 
@@ -103,6 +147,7 @@ def test_build_zones_direction_filters_and_invalidation():
     assert 70000.0 not in srcs and 751.0 not in srcs and 73914.0 not in srcs  # behind / unrealistic / other view
     top = z["zones"][0]
     assert (top["low"], top["high"], top["tfs"]) == (46662.0, 47309.0, ["w", "d"])
+    assert z["near"] == []  # 58,786 is 2% below 60,000 -> still a target zone
     inv = z["invalidation"]
     assert inv["price"] == 61400.0 and inv["tfs"] == ["1h"] and inv["total"] == 4
     assert inv["majority_price"] == 87000.0 and "대부분 무효" in inv["text"]

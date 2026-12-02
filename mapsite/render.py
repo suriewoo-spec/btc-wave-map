@@ -247,19 +247,22 @@ function drawFib(){
   const head = '<thead><tr><th>레벨</th><th class="num">로그 가격</th><th class="num">선형 가격</th></tr></thead>';
   box.innerHTML = `<h3>피보나치 표 · ${esc(T.name)} 1위 해석 기준</h3><div class="note">${esc(F.basis)} 로그 = 등락률(%) 기준, 선형 = 가격 차 기준. 취소선 = 이미 지나간 레벨.${T.log_scale?' 차트(로그 축)에는 로그 값을 그림.':' 차트에는 선형 값을 그림.'}</div>
     <div class="tblwrap"><table>${head}<tbody>${retr.map(row).join('')}</tbody></table></div>
-    ${ext.length?`<h3>현재 ${F.swing_dir>0?'하락':'상승'} 구간 확장 (첫 파동 × k, 반등 꼭짓점에서)</h3><div class="tblwrap"><table>${head}<tbody>${ext.map(row).join('')}</tbody></table></div>`:''}`;
+    ${ext.length?`<h3>현재 ${F.swing_dir>0?'하락':'상승'} 구간 확장 (첫 파동 × k, 반등 꼭짓점에서)</h3><div class="tblwrap"><table>${head}<tbody>${ext.map(row).join('')}</tbody></table></div>`:''}
+    ${F.secondary?`<h3>직전 반등 되돌림</h3><div class="note">${esc(F.secondary.basis)}</div><div class="tblwrap"><table>${head}<tbody>${F.secondary.rows.map(row).join('')}</tbody></table></div>`:''}`;
 }
 function zoneHtml(z, i){
   const rng = z.low===z.high ? fmt(z.low) : `${fmt(z.low)} ~ ${fmt(z.high)}`;
   const src = z.sources.slice(0,6).map(x => `${esc(x.text)} ${fmt(x.price)}`).join(' · ') + (z.sources.length>6 ? ` 외 ${z.sources.length-6}개` : '');
-  return `<div class="zone"><span class="no">${i}</span><div class="rng">${rng}<span class="d ${z.dist_pct<0?'inv':'tgt'}">${z.dist_pct>0?'+':''}${z.dist_pct}%</span><span class="cnt">관점 ${z.n_tf}개 · 근거 ${z.n_src}개</span></div><div class="src">${src}</div></div>`;
+  return `<div class="zone"><span class="no">${i}</span><div class="rng">${rng}<span class="d ${z.dist_pct<0?'inv':'tgt'}">${z.dist_pct>0?'+':''}${z.dist_pct}%</span><span class="cnt">독립 관점 ${z.n_tf}개(가중 ${z.weight}) · 계산법 ${z.n_methods}개</span></div><div class="src">${src}</div></div>`;
 }
 function drawZones(){
   const Z = D.zones, box = document.getElementById('zonebody');
   if (!Z || !(Z.zones||[]).length){ box.innerHTML = '<div class="note">현재가 앞쪽에 남은 목표가·피보나치 레벨이 없습니다.</div>'; return; }
   const more = (Z.more||[]).length ? `<details class="more"><summary>다른 구간 ${Z.more.length}개 더 보기</summary>${Z.more.map((z,i) => zoneHtml(z, i+4)).join('')}</details>` : '';
+  const near = (Z.near||[]).length ? `<div class="zinv"><b>${esc(Z.near_label||'현재가 근처')}</b> <span class="note">(현재가 ${Z.near_pct}% 안 · 목표 아님)</span>`+
+     Z.near.map(z => `<div class="src">${z.low===z.high?fmt(z.low):fmt(z.low)+' ~ '+fmt(z.high)} (${z.dist_pct>0?'+':''}${z.dist_pct}%) · ${z.sources.slice(0,4).map(x => esc(x.text)).join(' · ')}${z.sources.length>4?' 외 '+(z.sources.length-4)+'개':''}</div>`).join('')+'</div>' : '';
   const inv = Z.invalidation ? `<div class="zinv"><b class="inv">무효화</b> ${esc(Z.invalidation.text)}</div>` : '';
-  box.innerHTML = `<div class="note" style="margin-bottom:4px">${esc(Z.view)} 기준 · ${esc(Z.rule)}</div>` + Z.zones.map((z,i) => zoneHtml(z, i+1)).join('') + more + inv;
+  box.innerHTML = `<div class="note" style="margin-bottom:4px">${esc(Z.view)} 기준 · ${esc(Z.rule)}</div>` + Z.zones.map((z,i) => zoneHtml(z, i+1)).join('') + more + near + inv;
 }
 document.getElementById('fibbtn').addEventListener('click', e => { fibOn = !fibOn; e.currentTarget.setAttribute('aria-pressed', fibOn); drawInterp(); });
 
@@ -315,7 +318,7 @@ def render_html(data: dict) -> str:
   <div class="asof">기준 {_esc(data['asof_kst'])} KST · {_esc(data['asof_utc'][:16])} UTC (마감된 봉까지)</div>
   <div class="disc" role="note">{_esc(data['disclaimer'])}</div>
   <div class="summary"><span class="lbl">관점별 1위 해석</span><span class="{cls}">{_esc(s['line'])}</span></div>
-  <section class="zones" aria-label="목표 구간"><span class="lbl">목표 구간 · 여러 관점의 목표가·피보나치가 겹치는 가격대 (상위 3)</span><div id="zonebody"></div>
+  <section class="zones" aria-label="목표 구간"><span class="lbl">목표 구간 · 서로 독립된 관점의 목표가·피보나치가 겹치는 가격대 (상위 3)</span><div id="zonebody"></div>
     <div class="znote">{_esc(ZONE_NOTE)}</div></section>
 </header>
 <nav class="tabs" id="tabs" role="tablist" aria-label="시간 관점"></nav>
